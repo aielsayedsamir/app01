@@ -1,0 +1,701 @@
+{% extends "base.html" %}
+
+{% block title %}المساعدة عن بُعد{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-desktop text-success me-2"></i>
+                    المساعدة عن بُعد
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item active">المساعدة عن بُعد</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إحصائيات سريعة -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">الجلسات النشطة</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-success" data-target="{{ active_sessions|length }}">{{ active_sessions|length }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-success">
+                                <span class="avatar-title rounded-circle bg-success">
+                                    <i class="fas fa-play font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">في الانتظار</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-warning" data-target="{{ pending_sessions|length }}">{{ pending_sessions|length }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-warning">
+                                <span class="avatar-title rounded-circle bg-warning">
+                                    <i class="fas fa-clock font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">اليوم</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-info" data-target="{{ recent_sessions|length }}">{{ recent_sessions|length }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-info">
+                                <span class="avatar-title rounded-circle bg-info">
+                                    <i class="fas fa-calendar-day font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">متوسط المدة</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-primary">25</span>
+                                <small class="text-muted">دقيقة</small>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-primary">
+                                <span class="avatar-title rounded-circle bg-primary">
+                                    <i class="fas fa-stopwatch font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إجراءات سريعة -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        إجراءات سريعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <button type="button" class="btn btn-success btn-lg w-100" data-bs-toggle="modal" data-bs-target="#newSessionModal">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                جلسة جديدة
+                            </button>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <button type="button" class="btn btn-info btn-lg w-100" onclick="joinSession()">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                الانضمام لجلسة
+                            </button>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <button type="button" class="btn btn-warning btn-lg w-100" onclick="downloadClient()">
+                                <i class="fas fa-download me-2"></i>
+                                تحميل العميل
+                            </button>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <button type="button" class="btn btn-secondary btn-lg w-100" onclick="viewGuide()">
+                                <i class="fas fa-book me-2"></i>
+                                دليل الاستخدام
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- الجلسات النشطة -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-play-circle text-success me-2"></i>
+                            الجلسات النشطة
+                        </h4>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="refreshSessions()">
+                            <i class="fas fa-sync-alt me-1"></i>
+                            تحديث
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if active_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-nowrap table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>معرف الجلسة</th>
+                                        <th>العميل</th>
+                                        <th>النوع</th>
+                                        <th>المدة</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in active_sessions %}
+                                    <tr>
+                                        <td>
+                                            <code>{{ session.session_id }}</code>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs me-2">
+                                                    <span class="avatar-title rounded-circle bg-primary text-white">
+                                                        {{ session.client.full_name[0] }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <div class="text-truncate">{{ session.client.full_name }}</div>
+                                                    <small class="text-muted">{{ session.client_ip or 'غير محدد' }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ session.session_type }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">
+                                                {% if session.started_at %}
+                                                    {{ ((session.started_at - session.created_at).total_seconds() / 60)|round(0) }}m
+                                                {% else %}
+                                                    0m
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-primary" 
+                                                        onclick="joinActiveSession('{{ session.session_id }}')" title="انضمام">
+                                                    <i class="fas fa-sign-in-alt"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" 
+                                                        onclick="endSession('{{ session.session_id }}')" title="إنهاء">
+                                                    <i class="fas fa-stop"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-desktop text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد جلسات نشطة</h5>
+                            <p class="text-muted">جميع الجلسات منتهية أو لم تبدأ بعد</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- الجلسات المعلقة -->
+        <div class="col-xl-6">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-clock text-warning me-2"></i>
+                            الجلسات المعلقة
+                        </h4>
+                        <span class="badge bg-warning">{{ pending_sessions|length }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if pending_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-nowrap table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>معرف الجلسة</th>
+                                        <th>العميل</th>
+                                        <th>كود الاتصال</th>
+                                        <th>الوقت</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in pending_sessions %}
+                                    <tr>
+                                        <td>
+                                            <code>{{ session.session_id }}</code>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs me-2">
+                                                    <span class="avatar-title rounded-circle bg-warning text-white">
+                                                        {{ session.client.full_name[0] }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <div class="text-truncate">{{ session.client.full_name }}</div>
+                                                    {% if session.ticket %}
+                                                        <small class="text-muted">{{ session.ticket.ticket_number }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <code class="bg-warning bg-opacity-25 px-2 py-1 rounded">{{ session.connection_code }}</code>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary ms-2" 
+                                                        onclick="copyCode('{{ session.connection_code }}')" title="نسخ">
+                                                    <i class="fas fa-copy"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ session.created_at.strftime('%H:%M') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-success" 
+                                                        onclick="startSession('{{ session.session_id }}')" title="بدء">
+                                                    <i class="fas fa-play"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-info" 
+                                                        onclick="sendInvitation('{{ session.session_id }}')" title="إرسال دعوة">
+                                                    <i class="fas fa-envelope"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" 
+                                                        onclick="cancelSession('{{ session.session_id }}')" title="إلغاء">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clock text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد جلسات معلقة</h5>
+                            <p class="text-muted">جميع الجلسات إما نشطة أو منتهية</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الجلسات الحديثة -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-history text-info me-2"></i>
+                            الجلسات الحديثة
+                        </h4>
+                        <a href="#" class="btn btn-sm btn-outline-primary">
+                            عرض جميع الجلسات
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-nowrap table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>معرف الجلسة</th>
+                                        <th>الفني</th>
+                                        <th>العميل</th>
+                                        <th>النوع</th>
+                                        <th>الحالة</th>
+                                        <th>المدة</th>
+                                        <th>التاريخ</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in recent_sessions %}
+                                    <tr>
+                                        <td>
+                                            <code>{{ session.session_id }}</code>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs me-2">
+                                                    <span class="avatar-title rounded-circle bg-primary text-white">
+                                                        {{ session.technician.full_name[0] }}
+                                                    </span>
+                                                </div>
+                                                <div class="text-truncate">{{ session.technician.full_name }}</div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs me-2">
+                                                    <span class="avatar-title rounded-circle bg-secondary text-white">
+                                                        {{ session.client.full_name[0] }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <div class="text-truncate">{{ session.client.full_name }}</div>
+                                                    {% if session.ticket %}
+                                                        <small class="text-muted">{{ session.ticket.ticket_number }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ session.session_type }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if session.status == 'completed' else 'danger' if session.status == 'failed' else 'warning' }}">
+                                                {{ session.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if session.duration_minutes %}
+                                                {{ session.duration_minutes }}m
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ session.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-info" 
+                                                        onclick="viewSessionDetails('{{ session.session_id }}')" title="تفاصيل">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                {% if session.status == 'completed' %}
+                                                <button type="button" class="btn btn-outline-success" 
+                                                        onclick="repeatSession('{{ session.session_id }}')" title="تكرار">
+                                                    <i class="fas fa-redo"></i>
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-history text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد جلسات حديثة</h5>
+                            <p class="text-muted">لم يتم إنشاء أي جلسات مساعدة عن بُعد بعد</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal لإنشاء جلسة جديدة -->
+<div class="modal fade" id="newSessionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إنشاء جلسة مساعدة عن بُعد جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="newSessionForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">العميل <span class="text-danger">*</span></label>
+                        <select class="form-select" name="client_id" required>
+                            <option value="">اختر العميل</option>
+                            <!-- يمكن ملء هذه القائمة من قاعدة البيانات -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">نوع الجلسة</label>
+                        <select class="form-select" name="session_type">
+                            <option value="screen_share">مشاركة الشاشة</option>
+                            <option value="remote_control">التحكم عن بُعد</option>
+                            <option value="file_transfer">نقل الملفات</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">التذكرة المرتبطة (اختياري)</label>
+                        <input type="text" class="form-control" name="ticket_id" 
+                               placeholder="رقم التذكرة">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظات</label>
+                        <textarea class="form-control" name="notes" rows="3" 
+                                  placeholder="ملاحظات حول الجلسة..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus me-1"></i>
+                        إنشاء الجلسة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal للانضمام لجلسة -->
+<div class="modal fade" id="joinSessionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">الانضمام لجلسة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">كود الاتصال</label>
+                    <input type="text" class="form-control" id="connectionCode" 
+                           placeholder="أدخل كود الاتصال">
+                </div>
+                <div class="text-center">
+                    <p class="text-muted">أو</p>
+                    <button type="button" class="btn btn-outline-primary" onclick="scanQRCode()">
+                        <i class="fas fa-qrcode me-2"></i>
+                        مسح رمز QR
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-info" onclick="connectToSession()">
+                    <i class="fas fa-sign-in-alt me-1"></i>
+                    اتصال
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// إنشاء جلسة جديدة
+document.getElementById('newSessionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/support/remote/create', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`تم إنشاء الجلسة بنجاح!\nمعرف الجلسة: ${data.session_id}\nكود الاتصال: ${data.connection_code}`);
+            bootstrap.Modal.getInstance(document.getElementById('newSessionModal')).hide();
+            location.reload();
+        } else {
+            alert('حدث خطأ في إنشاء الجلسة');
+        }
+    })
+    .catch(error => {
+        console.error('خطأ:', error);
+        alert('حدث خطأ في إنشاء الجلسة');
+    });
+});
+
+// الانضمام لجلسة
+function joinSession() {
+    const modal = new bootstrap.Modal(document.getElementById('joinSessionModal'));
+    modal.show();
+}
+
+// الاتصال بالجلسة
+function connectToSession() {
+    const code = document.getElementById('connectionCode').value;
+    if (!code) {
+        alert('يرجى إدخال كود الاتصال');
+        return;
+    }
+    
+    // هنا يمكن إضافة منطق الاتصال بالجلسة
+    alert(`جاري الاتصال بالجلسة باستخدام الكود: ${code}`);
+}
+
+// بدء جلسة
+function startSession(sessionId) {
+    fetch(`/support/remote/${sessionId}/start`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('تم بدء الجلسة بنجاح');
+            location.reload();
+        } else {
+            alert('حدث خطأ في بدء الجلسة');
+        }
+    })
+    .catch(error => {
+        console.error('خطأ:', error);
+        alert('حدث خطأ في بدء الجلسة');
+    });
+}
+
+// إنهاء جلسة
+function endSession(sessionId) {
+    if (confirm('هل تريد إنهاء هذه الجلسة؟')) {
+        const notes = prompt('ملاحظات الإنهاء (اختياري):');
+        
+        const formData = new FormData();
+        if (notes) formData.append('notes', notes);
+        
+        fetch(`/support/remote/${sessionId}/end`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('تم إنهاء الجلسة بنجاح');
+                location.reload();
+            } else {
+                alert('حدث خطأ في إنهاء الجلسة');
+            }
+        })
+        .catch(error => {
+            console.error('خطأ:', error);
+            alert('حدث خطأ في إنهاء الجلسة');
+        });
+    }
+}
+
+// نسخ كود الاتصال
+function copyCode(code) {
+    navigator.clipboard.writeText(code).then(function() {
+        alert('تم نسخ الكود');
+    }, function(err) {
+        console.error('خطأ في النسخ:', err);
+    });
+}
+
+// إرسال دعوة
+function sendInvitation(sessionId) {
+    alert('سيتم إرسال دعوة للعميل عبر البريد الإلكتروني');
+}
+
+// إلغاء جلسة
+function cancelSession(sessionId) {
+    if (confirm('هل تريد إلغاء هذه الجلسة؟')) {
+        alert('تم إلغاء الجلسة');
+        location.reload();
+    }
+}
+
+// الانضمام لجلسة نشطة
+function joinActiveSession(sessionId) {
+    alert(`جاري الانضمام للجلسة: ${sessionId}`);
+}
+
+// عرض تفاصيل الجلسة
+function viewSessionDetails(sessionId) {
+    alert(`عرض تفاصيل الجلسة: ${sessionId}`);
+}
+
+// تكرار جلسة
+function repeatSession(sessionId) {
+    if (confirm('هل تريد إنشاء جلسة جديدة بنفس الإعدادات؟')) {
+        alert('سيتم إنشاء جلسة جديدة');
+    }
+}
+
+// تحديث الجلسات
+function refreshSessions() {
+    location.reload();
+}
+
+// تحميل العميل
+function downloadClient() {
+    alert('سيتم تحميل برنامج العميل للمساعدة عن بُعد');
+}
+
+// عرض الدليل
+function viewGuide() {
+    alert('سيتم عرض دليل استخدام المساعدة عن بُعد');
+}
+
+// مسح رمز QR
+function scanQRCode() {
+    alert('سيتم فتح كاميرا لمسح رمز QR');
+}
+
+// تحديث الإحصائيات كل 30 ثانية
+setInterval(function() {
+    fetch('/api/support/monitoring/stats')
+        .then(response => response.json())
+        .then(data => {
+            // تحديث عدد الجلسات النشطة
+            const activeCounter = document.querySelector('[data-target="{{ active_sessions|length }}"]');
+            if (activeCounter && data.active_sessions !== undefined) {
+                activeCounter.textContent = data.active_sessions;
+            }
+        })
+        .catch(error => console.error('خطأ في تحديث الإحصائيات:', error));
+}, 30000);
+</script>
+{% endblock %}

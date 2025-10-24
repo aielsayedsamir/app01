@@ -1,0 +1,17 @@
+{
+  "ticket_number": "SUP-20250813-TEST001",
+  "title": "مشكلة في الطابعة",
+  "description": "الطابعة لا تطبع الوثائق\nتظهر رسالة خطأ عند المحاولة\nتم فحص الحبر وهو متوفر",
+  "category": "printer",
+  "priority": "medium",
+  "status": "open",
+  "requester_name": "محمد أحمد",
+  "requester_email": "mohamed@company.com",
+  "requester_phone": "0501234567",
+  "department": "المحاسبة",
+  "asset_id": null,
+  "is_public": false,
+  "created_at": "2025-01-13T10:30:00.000000",
+  "updated_at": "2025-01-13T10:30:00.000000",
+  "comments": []
+}

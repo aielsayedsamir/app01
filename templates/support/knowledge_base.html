@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}قاعدة المعرفة{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-book text-info me-2"></i>
+                    قاعدة المعرفة
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item active">قاعدة المعرفة</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- البحث والتصفية -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-6">
+                            <div class="position-relative">
+                                <input type="text" class="form-control" name="search" 
+                                       value="{{ request.args.get('search', '') }}" 
+                                       placeholder="ابحث في قاعدة المعرفة...">
+                                <div class="position-absolute top-50 end-0 translate-middle-y me-3">
+                                    <i class="fas fa-search text-muted"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" name="category">
+                                <option value="">جميع الفئات</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}" {{ 'selected' if request.args.get('category') == cat }}>
+                                    {{ cat }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>
+                                بحث
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الفئات الشائعة -->
+    {% if not request.args.get('search') and not request.args.get('category') %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-tags text-primary me-2"></i>
+                        الفئات الشائعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="?category=hardware" class="text-decoration-none">
+                                <div class="card border-primary h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-desktop text-primary" style="font-size: 2rem;"></i>
+                                        <h5 class="mt-3 mb-2">مشاكل الأجهزة</h5>
+                                        <p class="text-muted mb-0">حلول لمشاكل الكمبيوتر والأجهزة</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="?category=software" class="text-decoration-none">
+                                <div class="card border-success h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-code text-success" style="font-size: 2rem;"></i>
+                                        <h5 class="mt-3 mb-2">مشاكل البرمجيات</h5>
+                                        <p class="text-muted mb-0">حلول لمشاكل البرامج والتطبيقات</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="?category=network" class="text-decoration-none">
+                                <div class="card border-warning h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-network-wired text-warning" style="font-size: 2rem;"></i>
+                                        <h5 class="mt-3 mb-2">مشاكل الشبكة</h5>
+                                        <p class="text-muted mb-0">حلول لمشاكل الإنترنت والشبكة</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a href="?category=security" class="text-decoration-none">
+                                <div class="card border-danger h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shield-alt text-danger" style="font-size: 2rem;"></i>
+                                        <h5 class="mt-3 mb-2">الأمان</h5>
+                                        <p class="text-muted mb-0">إرشادات الأمان والحماية</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- المقالات -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-list text-info me-2"></i>
+                            {% if request.args.get('search') %}
+                                نتائج البحث عن "{{ request.args.get('search') }}"
+                            {% elif request.args.get('category') %}
+                                مقالات فئة "{{ request.args.get('category') }}"
+                            {% else %}
+                                جميع المقالات
+                            {% endif %}
+                            <span class="badge bg-secondary ms-2">{{ articles|length }}</span>
+                        </h4>
+                        {% if current_user.role == 'admin' %}
+                        <button type="button" class="btn btn-success btn-sm" onclick="createArticle()">
+                            <i class="fas fa-plus me-1"></i>
+                            مقال جديد
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if articles %}
+                        <div class="row">
+                            {% for article in articles %}
+                            <div class="col-lg-6 col-xl-4 mb-4">
+                                <div class="card border h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <span class="badge bg-light text-dark">{{ article.category }}</span>
+                                            <div class="text-muted small">
+                                                <i class="fas fa-eye me-1"></i>{{ article.view_count }}
+                                            </div>
+                                        </div>
+                                        
+                                        <h5 class="card-title">
+                                            <a href="{{ url_for('view_knowledge_article', id=article.id) }}" 
+                                               class="text-decoration-none">
+                                                {{ article.title }}
+                                            </a>
+                                        </h5>
+                                        
+                                        {% if article.summary %}
+                                        <p class="card-text text-muted">
+                                            {{ article.summary[:150] }}{% if article.summary|length > 150 %}...{% endif %}
+                                        </p>
+                                        {% endif %}
+                                        
+                                        {% if article.tags %}
+                                        <div class="mb-3">
+                                            {% for tag in article.tags.split(',')[:3] %}
+                                            <span class="badge bg-outline-primary me-1">{{ tag.strip() }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-user me-1"></i>{{ article.author.full_name }}
+                                            </small>
+                                            <small class="text-muted">
+                                                {{ article.updated_at.strftime('%Y-%m-%d') }}
+                                            </small>
+                                        </div>
+                                        
+                                        <div class="mt-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div class="btn-group btn-group-sm">
+                                                    <button type="button" class="btn btn-outline-success" 
+                                                            onclick="voteHelpful({{ article.id }})" title="مفيد">
+                                                        <i class="fas fa-thumbs-up"></i>
+                                                        <span class="ms-1">{{ article.helpful_votes }}</span>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger" 
+                                                            onclick="voteNotHelpful({{ article.id }})" title="غير مفيد">
+                                                        <i class="fas fa-thumbs-down"></i>
+                                                        <span class="ms-1">{{ article.not_helpful_votes }}</span>
+                                                    </button>
+                                                </div>
+                                                <a href="{{ url_for('view_knowledge_article', id=article.id) }}" 
+                                                   class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-arrow-right me-1"></i>
+                                                    قراءة المزيد
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            {% if request.args.get('search') or request.args.get('category') %}
+                                <i class="fas fa-search text-muted" style="font-size: 4rem;"></i>
+                                <h5 class="mt-3 text-muted">لا توجد نتائج</h5>
+                                <p class="text-muted">لم يتم العثور على مقالات تطابق معايير البحث</p>
+                                <a href="{{ url_for('knowledge_base') }}" class="btn btn-outline-primary">
+                                    عرض جميع المقالات
+                                </a>
+                            {% else %}
+                                <i class="fas fa-book text-muted" style="font-size: 4rem;"></i>
+                                <h5 class="mt-3 text-muted">لا توجد مقالات</h5>
+                                <p class="text-muted">لم يتم إنشاء أي مقالات في قاعدة المعرفة بعد</p>
+                                {% if current_user.role == 'admin' %}
+                                <button type="button" class="btn btn-primary" onclick="createArticle()">
+                                    <i class="fas fa-plus me-2"></i>
+                                    إنشاء أول مقال
+                                </button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المقالات الأكثر مشاهدة -->
+    {% if not request.args.get('search') and not request.args.get('category') and articles %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-fire text-danger me-2"></i>
+                        الأكثر مشاهدة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for article in articles[:6] %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="avatar-sm">
+                                        <span class="avatar-title rounded-circle bg-primary">
+                                            {{ loop.index }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">
+                                        <a href="{{ url_for('view_knowledge_article', id=article.id) }}" 
+                                           class="text-decoration-none">
+                                            {{ article.title[:50] }}{% if article.title|length > 50 %}...{% endif %}
+                                        </a>
+                                    </h6>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-eye me-1"></i>{{ article.view_count }} مشاهدة
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal لإنشاء مقال جديد -->
+{% if current_user.role == 'admin' %}
+<div class="modal fade" id="createArticleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">إنشاء مقال جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createArticleForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">عنوان المقال <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">الفئة <span class="text-danger">*</span></label>
+                            <select class="form-select" name="category" required>
+                                <option value="">اختر الفئة</option>
+                                <option value="hardware">مشاكل الأجهزة</option>
+                                <option value="software">مشاكل البرمجيات</option>
+                                <option value="network">مشاكل الشبكة</option>
+                                <option value="security">الأمان</option>
+                                <option value="email">البريد الإلكتروني</option>
+                                <option value="printer">الطابعات</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">الحالة</label>
+                            <select class="form-select" name="status">
+                                <option value="draft">مسودة</option>
+                                <option value="published">منشور</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملخص المقال</label>
+                        <textarea class="form-control" name="summary" rows="3" 
+                                  placeholder="ملخص مختصر للمقال..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">محتوى المقال <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="content" rows="10" required 
+                                  placeholder="اكتب محتوى المقال هنا..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">الكلمات المفتاحية</label>
+                        <input type="text" class="form-control" name="tags" 
+                               placeholder="كلمة1, كلمة2, كلمة3">
+                        <div class="form-text">افصل الكلمات بفواصل</div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_public" id="isPublic" checked>
+                        <label class="form-check-label" for="isPublic">
+                            متاح للمستخدمين العاديين
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>
+                        حفظ المقال
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// التصويت على المقال (مفيد)
+function voteHelpful(articleId) {
+    fetch(`/support/knowledge/${articleId}/vote`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({vote: 'helpful'})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    })
+    .catch(error => console.error('خطأ في التصويت:', error));
+}
+
+// التصويت على المقال (غير مفيد)
+function voteNotHelpful(articleId) {
+    fetch(`/support/knowledge/${articleId}/vote`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({vote: 'not_helpful'})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    })
+    .catch(error => console.error('خطأ في التصويت:', error));
+}
+
+{% if current_user.role == 'admin' %}
+// إنشاء مقال جديد
+function createArticle() {
+    const modal = new bootstrap.Modal(document.getElementById('createArticleModal'));
+    modal.show();
+}
+
+// معالجة نموذج إنشاء المقال
+document.getElementById('createArticleForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/support/knowledge/create', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('تم إنشاء المقال بنجاح');
+            bootstrap.Modal.getInstance(document.getElementById('createArticleModal')).hide();
+            location.reload();
+        } else {
+            alert('حدث خطأ في إنشاء المقال');
+        }
+    })
+    .catch(error => {
+        console.error('خطأ:', error);
+        alert('حدث خطأ في إنشاء المقال');
+    });
+});
+{% endif %}
+
+// البحث السريع
+document.querySelector('input[name="search"]').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        this.form.submit();
+    }
+});
+
+// تحسين تجربة المستخدم
+document.addEventListener('DOMContentLoaded', function() {
+    // إضافة تأثيرات hover للبطاقات
+    const cards = document.querySelectorAll('.card.border');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+            this.style.transition = 'all 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '';
+        });
+    });
+});
+</script>
+{% endblock %}

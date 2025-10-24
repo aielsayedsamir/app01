@@ -1,0 +1,602 @@
+{% extends "base.html" %}
+
+{% block title %}تذكرة {{ ticket.ticket_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-ticket-alt text-primary me-2"></i>
+                    تذكرة {{ ticket.ticket_number }}
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support_tickets') }}">التذاكر</a></li>
+                        <li class="breadcrumb-item active">{{ ticket.ticket_number }}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- تفاصيل التذكرة -->
+        <div class="col-lg-8">
+            <!-- معلومات أساسية -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h4 class="card-title mb-2">{{ ticket.title }}</h4>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-{{ 'danger' if ticket.priority == 'critical' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }}">
+                                    {{ ticket.priority }}
+                                </span>
+                                <span class="badge bg-{{ 'warning' if ticket.status == 'open' else 'info' if ticket.status == 'in_progress' else 'secondary' if ticket.status == 'pending' else 'success' if ticket.status == 'resolved' else 'dark' }}">
+                                    {{ ticket.status }}
+                                </span>
+                                <span class="badge bg-light text-dark">{{ ticket.category }}</span>
+                                {% if ticket.subcategory %}
+                                <span class="badge bg-outline-secondary">{{ ticket.subcategory }}</span>
+                                {% endif %}
+                                {% if ticket.is_overdue %}
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-clock me-1"></i>متأخرة
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="btn-group">
+                                {% if ticket.status in ['open', 'in_progress', 'pending'] %}
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignModal">
+                                    <i class="fas fa-user-plus me-1"></i>تعيين
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="createRemoteSession()">
+                                    <i class="fas fa-desktop me-1"></i>مساعدة عن بُعد
+                                </button>
+                                {% endif %}
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="fas fa-cog me-1"></i>إجراءات
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" onclick="printTicket()">
+                                            <i class="fas fa-print me-2"></i>طباعة
+                                        </a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="exportTicket()">
+                                            <i class="fas fa-download me-2"></i>تصدير
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="#" onclick="duplicateTicket()">
+                                            <i class="fas fa-copy me-2"></i>نسخ
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-user text-primary me-2"></i>معلومات المُرسل</h6>
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <td width="30%"><strong>الاسم:</strong></td>
+                                    <td>{{ ticket.requester_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>البريد:</strong></td>
+                                    <td><a href="mailto:{{ ticket.requester_email }}">{{ ticket.requester_email }}</a></td>
+                                </tr>
+                                {% if ticket.requester_phone %}
+                                <tr>
+                                    <td><strong>الهاتف:</strong></td>
+                                    <td><a href="tel:{{ ticket.requester_phone }}">{{ ticket.requester_phone }}</a></td>
+                                </tr>
+                                {% endif %}
+                                {% if ticket.department %}
+                                <tr>
+                                    <td><strong>القسم:</strong></td>
+                                    <td>{{ ticket.department }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle text-info me-2"></i>معلومات التذكرة</h6>
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <td width="30%"><strong>تاريخ الإنشاء:</strong></td>
+                                    <td>{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>آخر تحديث:</strong></td>
+                                    <td>{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>العمر:</strong></td>
+                                    <td>{{ ticket.age_in_hours }} ساعة</td>
+                                </tr>
+                                {% if ticket.due_date %}
+                                <tr>
+                                    <td><strong>تاريخ الاستحقاق:</strong></td>
+                                    <td class="{{ 'text-danger' if ticket.is_overdue else 'text-warning' if (ticket.due_date - ticket.created_at).days < 1 else '' }}">
+                                        {{ ticket.due_date.strftime('%Y-%m-%d %H:%M') }}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% if ticket.resolved_at %}
+                                <tr>
+                                    <td><strong>تاريخ الحل:</strong></td>
+                                    <td>{{ ticket.resolved_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if ticket.asset %}
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-laptop me-2"></i>الأصل المرتبط</h6>
+                        <p class="mb-0">
+                            <a href="{{ url_for('view_asset', id=ticket.asset.id) }}" class="text-decoration-none">
+                                <strong>{{ ticket.asset.name }}</strong> ({{ ticket.asset.asset_tag }})
+                            </a>
+                            {% if ticket.asset.location %}
+                                - {{ ticket.asset.location.name }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <h6><i class="fas fa-align-left text-secondary me-2"></i>وصف المشكلة</h6>
+                        <div class="bg-light p-3 rounded">
+                            {{ ticket.description|nl2br }}
+                        </div>
+                    </div>
+
+                    {% if ticket.resolution %}
+                    <div class="mb-4">
+                        <h6><i class="fas fa-check-circle text-success me-2"></i>الحل</h6>
+                        <div class="bg-success bg-opacity-10 p-3 rounded border border-success">
+                            {{ ticket.resolution|nl2br }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- المرفقات -->
+            {% if attachments %}
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-paperclip text-warning me-2"></i>
+                        المرفقات ({{ attachments|length }})
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for attachment in attachments %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border">
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-{{ 'file-image' if attachment.file_type.startswith('image/') else 'file-pdf' if attachment.file_type == 'application/pdf' else 'file-word' if 'word' in attachment.file_type else 'file-alt' }} text-primary fa-2x"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">{{ attachment.original_filename }}</h6>
+                                            <p class="text-muted mb-1">{{ (attachment.file_size / 1024)|round(1) }} KB</p>
+                                            <small class="text-muted">{{ attachment.uploaded_at.strftime('%Y-%m-%d') }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <a href="/static/uploads/tickets/{{ attachment.filename }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                            <i class="fas fa-eye me-1"></i>عرض
+                                        </a>
+                                        <a href="/static/uploads/tickets/{{ attachment.filename }}" class="btn btn-outline-secondary btn-sm" download>
+                                            <i class="fas fa-download me-1"></i>تحميل
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- التعليقات -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-comments text-info me-2"></i>
+                        التعليقات والتحديثات ({{ comments|length }})
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if comments %}
+                        <div class="timeline">
+                            {% for comment in comments %}
+                            <div class="timeline-item {{ 'timeline-internal' if comment.is_internal }}">
+                                <div class="timeline-marker">
+                                    <div class="avatar-xs">
+                                        <span class="avatar-title rounded-circle bg-{{ 'warning' if comment.is_internal else 'primary' }}">
+                                            {{ comment.user.full_name[0] }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="mb-1">{{ comment.user.full_name }}</h6>
+                                            <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                            {% if comment.is_internal %}
+                                                <span class="badge bg-warning ms-2">تعليق داخلي</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="comment-content">
+                                        {{ comment.comment|nl2br }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-comment-slash text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد تعليقات</h5>
+                            <p class="text-muted">كن أول من يضيف تعليق على هذه التذكرة</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- إضافة تعليق جديد -->
+                    {% if ticket.status not in ['closed'] %}
+                    <div class="mt-4 pt-4 border-top">
+                        <h6><i class="fas fa-plus-circle me-2"></i>إضافة تعليق</h6>
+                        <form method="POST" action="{{ url_for('add_ticket_comment', id=ticket.id) }}">
+                            <div class="mb-3">
+                                <textarea class="form-control" name="comment" rows="4" 
+                                          placeholder="اكتب تعليقك هنا..." required></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="is_internal" id="isInternal">
+                                        <label class="form-check-label" for="isInternal">
+                                            تعليق داخلي (لن يراه العميل)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <select class="form-select" name="update_status">
+                                        <option value="">لا تغيير في الحالة</option>
+                                        {% if ticket.status == 'open' %}
+                                        <option value="in_progress">بدء المعالجة</option>
+                                        {% endif %}
+                                        {% if ticket.status in ['open', 'in_progress'] %}
+                                        <option value="pending">في انتظار العميل</option>
+                                        <option value="resolved">حل المشكلة</option>
+                                        {% endif %}
+                                        {% if ticket.status == 'resolved' %}
+                                        <option value="closed">إغلاق التذكرة</option>
+                                        <option value="in_progress">إعادة فتح</option>
+                                        {% endif %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-1"></i>
+                                    إضافة تعليق
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- الشريط الجانبي -->
+        <div class="col-lg-4">
+            <!-- معلومات التعيين -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-user-cog text-primary me-2"></i>
+                        معلومات التعيين
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if ticket.assigned_to %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-sm me-3">
+                                <span class="avatar-title rounded-circle bg-primary">
+                                    {{ ticket.assigned_to.full_name[0] }}
+                                </span>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ ticket.assigned_to.full_name }}</h6>
+                                <p class="text-muted mb-0">{{ ticket.assigned_to.email }}</p>
+                                {% if ticket.assigned_group %}
+                                    <small class="text-muted">{{ ticket.assigned_group }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-user-slash text-muted" style="font-size: 2rem;"></i>
+                            <h6 class="mt-2 text-muted">غير معين</h6>
+                            <p class="text-muted mb-0">لم يتم تعيين هذه التذكرة لأي فني</p>
+                        </div>
+                    {% endif %}
+                    
+                    {% if ticket.status in ['open', 'in_progress', 'pending'] %}
+                    <button type="button" class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#assignModal">
+                        <i class="fas fa-user-plus me-1"></i>
+                        {{ 'إعادة تعيين' if ticket.assigned_to else 'تعيين فني' }}
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- الجلسات عن بُعد -->
+            {% if remote_sessions %}
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-desktop text-success me-2"></i>
+                        جلسات المساعدة عن بُعد
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% for session in remote_sessions %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h6 class="mb-1">{{ session.session_type }}</h6>
+                            <small class="text-muted">{{ session.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <span class="badge bg-{{ 'success' if session.status == 'active' else 'info' if session.status == 'completed' else 'warning' }}">
+                            {{ session.status }}
+                        </span>
+                    </div>
+                    {% if not loop.last %}<hr>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- إحصائيات سريعة -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-chart-bar text-info me-2"></i>
+                        إحصائيات سريعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary">{{ ticket.age_in_hours }}</h4>
+                                <p class="text-muted mb-0">ساعة</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ comments|length }}</h4>
+                            <p class="text-muted mb-0">تعليق</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إجراءات سريعة -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        إجراءات سريعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if ticket.status in ['open', 'in_progress', 'pending'] %}
+                        <button type="button" class="btn btn-success btn-sm" onclick="createRemoteSession()">
+                            <i class="fas fa-desktop me-1"></i>
+                            بدء مساعدة عن بُعد
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm" onclick="escalateTicket()">
+                            <i class="fas fa-arrow-up me-1"></i>
+                            تصعيد التذكرة
+                        </button>
+                        {% endif %}
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="searchKnowledge()">
+                            <i class="fas fa-search me-1"></i>
+                            البحث في قاعدة المعرفة
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="viewSimilarTickets()">
+                            <i class="fas fa-clone me-1"></i>
+                            تذاكر مشابهة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal للتعيين -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تعيين التذكرة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('assign_ticket', id=ticket.id) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">المعين إليه</label>
+                        <select class="form-select" name="assigned_to_id">
+                            <option value="">إلغاء التعيين</option>
+                            {% for tech in technicians %}
+                            <option value="{{ tech.id }}" {{ 'selected' if ticket.assigned_to_id == tech.id }}>
+                                {{ tech.full_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">المجموعة</label>
+                        <select class="form-select" name="assigned_group">
+                            <option value="">اختر مجموعة</option>
+                            <option value="helpdesk" {{ 'selected' if ticket.assigned_group == 'helpdesk' }}>مكتب المساعدة</option>
+                            <option value="network" {{ 'selected' if ticket.assigned_group == 'network' }}>الشبكة</option>
+                            <option value="security" {{ 'selected' if ticket.assigned_group == 'security' }}>الأمان</option>
+                            <option value="hardware" {{ 'selected' if ticket.assigned_group == 'hardware' }}>الأجهزة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التعيين</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// إنشاء جلسة مساعدة عن بُعد
+function createRemoteSession() {
+    if (confirm('هل تريد إنشاء جلسة مساعدة عن بُعد لهذه التذكرة؟')) {
+        const formData = new FormData();
+        formData.append('ticket_id', {{ ticket.id }});
+        formData.append('client_id', {{ ticket.requester_id }});
+        formData.append('session_type', 'screen_share');
+        
+        fetch('/support/remote/create', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`تم إنشاء جلسة المساعدة عن بُعد\nكود الاتصال: ${data.connection_code}`);
+                location.reload();
+            } else {
+                alert('حدث خطأ في إنشاء الجلسة');
+            }
+        })
+        .catch(error => {
+            console.error('خطأ:', error);
+            alert('حدث خطأ في إنشاء الجلسة');
+        });
+    }
+}
+
+// تصعيد التذكرة
+function escalateTicket() {
+    if (confirm('هل تريد تصعيد هذه التذكرة؟')) {
+        // يمكن إضافة منطق التصعيد هنا
+        alert('سيتم إضافة هذه الميزة قريباً');
+    }
+}
+
+// البحث في قاعدة المعرفة
+function searchKnowledge() {
+    const searchTerm = '{{ ticket.title }}';
+    window.open(`{{ url_for('knowledge_base') }}?search=${encodeURIComponent(searchTerm)}`, '_blank');
+}
+
+// عرض تذاكر مشابهة
+function viewSimilarTickets() {
+    const category = '{{ ticket.category }}';
+    window.open(`{{ url_for('support_tickets') }}?category=${category}`, '_blank');
+}
+
+// طباعة التذكرة
+function printTicket() {
+    window.print();
+}
+
+// تصدير التذكرة
+function exportTicket() {
+    alert('سيتم إضافة هذه الميزة قريباً');
+}
+
+// نسخ التذكرة
+function duplicateTicket() {
+    if (confirm('هل تريد إنشاء تذكرة جديدة بنفس التفاصيل؟')) {
+        alert('سيتم إضافة هذه الميزة قريباً');
+    }
+}
+
+// تحديث الصفحة كل 30 ثانية للحصول على آخر التحديثات
+setInterval(function() {
+    // يمكن إضافة تحديث تلقائي للتعليقات الجديدة
+}, 30000);
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 30px;
+    height: calc(100% + 10px);
+    width: 2px;
+    background-color: #e9ecef;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+
+.timeline-internal .timeline-content {
+    background: #fff3cd;
+    border-left-color: #ffc107;
+}
+
+.comment-content {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+@media print {
+    .btn, .dropdown, .modal, .page-title-box {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

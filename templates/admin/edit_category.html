@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل الفئة - نظام إدارة الأصول التقنية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1>
+                    <i class="fas fa-edit"></i> تعديل الفئة
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('admin_categories') }}">إدارة الفئات</a></li>
+                        <li class="breadcrumb-item active">تعديل الفئة</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-auto">
+                <a href="{{ url_for('admin_categories') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> العودة للقائمة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit"></i> تعديل الفئة: {{ category.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">اسم الفئة <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" name="name" 
+                                           value="{{ category.name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">عدد الأصول المرتبطة</label>
+                                    <div class="form-control-plaintext">
+                                        <span class="badge bg-info">{{ category.assets|length }} أصل</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">الوصف</label>
+                            <textarea class="form-control" id="description" name="description" rows="4">{{ category.description or '' }}</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">تاريخ الإنشاء</label>
+                                    <div class="form-control-plaintext">
+                                        {% if category.created_at %}
+                                            {{ category.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">غير محدد</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">آخر تحديث</label>
+                                    <div class="form-control-plaintext">
+                                        {% if category.updated_at %}
+                                            {{ category.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">لم يتم التحديث</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> حفظ التغييرات
+                                </button>
+                                <a href="{{ url_for('admin_categories') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> إلغاء
+                                </a>
+                            </div>
+                            {% if category.assets|length == 0 %}
+                            <div>
+                                <button type="button" class="btn btn-danger" 
+                                        onclick="deleteCategory({{ category.id }}, '{{ category.name }}')">
+                                    <i class="fas fa-trash"></i> حذف الفئة
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- قائمة الأصول المرتبطة -->
+            {% if category.assets %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-laptop"></i> الأصول المرتبطة بهذه الفئة
+                        <span class="badge bg-info">{{ category.assets|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>رقم الأصل</th>
+                                    <th>الاسم</th>
+                                    <th>الموقع</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for asset in category.assets %}
+                                <tr>
+                                    <td><strong class="text-primary">{{ asset.asset_tag }}</strong></td>
+                                    <td>{{ asset.name }}</td>
+                                    <td>
+                                        {% if asset.location %}
+                                            {{ asset.location.name }}
+                                        {% else %}
+                                            <span class="text-muted">غير محدد</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge status-{{ asset.status }}">
+                                            {% if asset.status == 'active' %}نشط
+                                            {% elif asset.status == 'maintenance' %}صيانة
+                                            {% elif asset.status == 'retired' %}متقاعد
+                                            {% elif asset.status == 'lost' %}مفقود
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function deleteCategory(id, name) {
+    if (confirm(`هل أنت متأكد من حذف الفئة "${name}"؟\n\nتحذير: هذا الإجراء لا يمكن التراجع عنه!`)) {
+        fetch(`/admin/categories/${id}/delete`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                window.location.href = '{{ url_for("admin_categories") }}';
+            } else {
+                alert('حدث خطأ: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('حدث خطأ في الاتصال');
+        });
+    }
+}
+</script>
+{% endblock %}

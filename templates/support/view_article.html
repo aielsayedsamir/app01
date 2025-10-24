@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">{{ article.title }}</h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support.support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support.knowledge_base') }}">قاعدة المعرفة</a></li>
+                        <li class="breadcrumb-item active">{{ article.title }}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <span class="badge bg-primary">{{ article.category }}</span>
+                            <div class="mt-2 text-muted">
+                                <small>
+                                    <i class="fas fa-user me-1"></i>{{ article.author.full_name }}
+                                    <i class="fas fa-calendar ms-3 me-1"></i>{{ article.updated_at.strftime('%Y-%m-%d') }}
+                                    <i class="fas fa-eye ms-3 me-1"></i>{{ article.view_count }} مشاهدة
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if article.summary %}
+                    <div class="alert alert-info">
+                        <strong>ملخص:</strong> {{ article.summary }}
+                    </div>
+                    {% endif %}
+
+                    <div class="article-content">
+                        {{ article.content|safe }}
+                    </div>
+
+                    {% if article.tags %}
+                    <div class="mt-4">
+                        <h6>الكلمات المفتاحية:</h6>
+                        {% for tag in article.tags.split(',') %}
+                        <span class="badge bg-outline-secondary me-1">{{ tag.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6>هل كان هذا المقال مفيداً؟</h6>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-outline-success" onclick="voteHelpful({{ article.id }})">
+                                        <i class="fas fa-thumbs-up me-1"></i>
+                                        مفيد ({{ article.helpful_votes }})
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" onclick="voteNotHelpful({{ article.id }})">
+                                        <i class="fas fa-thumbs-down me-1"></i>
+                                        غير مفيد ({{ article.not_helpful_votes }})
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-outline-primary" onclick="printArticle()">
+                                    <i class="fas fa-print me-1"></i>
+                                    طباعة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">مقالات ذات صلة</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">قريباً...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function voteHelpful(articleId) {
+    // سيتم تنفيذها لاحقاً
+    alert('شكراً لتقييمك!');
+}
+
+function voteNotHelpful(articleId) {
+    // سيتم تنفيذها لاحقاً
+    alert('شكراً لتقييمك!');
+}
+
+function printArticle() {
+    window.print();
+}
+</script>
+
+<style>
+.article-content {
+    line-height: 1.8;
+}
+
+.article-content h1,
+.article-content h2,
+.article-content h3 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.article-content ul,
+.article-content ol {
+    margin-bottom: 1rem;
+}
+
+.article-content li {
+    margin-bottom: 0.5rem;
+}
+
+@media print {
+    .page-title-box,
+    .btn-group,
+    .card-header {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}

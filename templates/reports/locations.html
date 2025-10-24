@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}تقرير المواقع - نظام إدارة الأصول التقنية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-map-marker-alt"></i> تقرير المواقع</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('reports') }}">التقارير</a></li>
+                <li class="breadcrumb-item active">تقرير المواقع</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- أزرار التصدير -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building"></i>
+                        توزيع الأصول حسب المواقع
+                    </h5>
+                    <div>
+                        <button class="btn btn-outline-danger" onclick="exportLocationReport('pdf')">
+                            <i class="fas fa-file-pdf"></i> تصدير PDF
+                        </button>
+                        <button class="btn btn-outline-success" onclick="exportLocationReport('excel')">
+                            <i class="fas fa-file-excel"></i> تصدير Excel
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="window.print()">
+                            <i class="fas fa-print"></i> طباعة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات المواقع -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ locations|length }}</h4>
+                        <p class="mb-0">إجمالي المواقع</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ assets_by_location|length }}</h4>
+                        <p class="mb-0">مواقع بها أصول</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ assets_without_location }}</h4>
+                        <p class="mb-0">أصول بدون موقع</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">
+                            {% set total_assets = 0 %}
+                            {% for item in assets_by_location %}
+                                {% set total_assets = total_assets + item[1] %}
+                            {% endfor %}
+                            {{ total_assets }}
+                        </h4>
+                        <p class="mb-0">أصول موزعة</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-laptop fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المواقع الأكثر استخداماً -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy"></i>
+                    المواقع الأكثر استخداماً
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_locations %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>الترتيب</th>
+                                <th>اسم الموقع</th>
+                                <th>عدد الأصول</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for location in top_locations %}
+                            <tr>
+                                <td>
+                                    {% if loop.index == 1 %}
+                                        <i class="fas fa-trophy text-warning"></i>
+                                    {% elif loop.index == 2 %}
+                                        <i class="fas fa-medal text-secondary"></i>
+                                    {% elif loop.index == 3 %}
+                                        <i class="fas fa-award text-warning"></i>
+                                    {% else %}
+                                        {{ loop.index }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ location[0] }}</td>
+                                <td><span class="badge bg-primary">{{ location[1] }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <p>لا توجد بيانات مواقع متاحة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie"></i>
+                    توزيع الأصول حسب الموقع
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if assets_by_location %}
+                <canvas id="locationChart" width="400" height="200"></canvas>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-chart-pie fa-2x mb-2"></i>
+                    <p>لا توجد بيانات توزيع متاحة</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- جدول تفصيلي للمواقع -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i>
+                    تفاصيل المواقع والأصول
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="locationsTable">
+                        <thead>
+                            <tr>
+                                <th>اسم الموقع</th>
+                                <th>الوصف</th>
+                                <th>عدد الأصول</th>
+                                <th>إجمالي القيمة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for location in locations %}
+                            <tr>
+                                <td>
+                                    <strong>{{ location.name }}</strong>
+                                </td>
+                                <td>{{ location.description or 'لا يوجد وصف' }}</td>
+                                <td>
+                                    {% set asset_count = 0 %}
+                                    {% for item in assets_by_location %}
+                                        {% if item[0] == location.name %}
+                                            {% set asset_count = item[1] %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="badge bg-info">{{ asset_count }}</span>
+                                </td>
+                                <td class="text-success">
+                                    {% set total_value = 0 %}
+                                    {% for item in assets_by_location %}
+                                        {% if item[0] == location.name %}
+                                            {% set total_value = item[2] or 0 %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    ${{ "%.2f"|format(total_value) }}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewLocationAssets({{ location.id }})">
+                                        <i class="fas fa-eye"></i> عرض الأصول
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <!-- الأصول بدون موقع -->
+                            {% if assets_without_location > 0 %}
+                            <tr class="table-warning">
+                                <td><strong>بدون موقع محدد</strong></td>
+                                <td class="text-muted">أصول غير مخصصة لموقع</td>
+                                <td><span class="badge bg-warning">{{ assets_without_location }}</span></td>
+                                <td class="text-muted">غير محسوب</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="viewUnassignedAssets()">
+                                        <i class="fas fa-exclamation-triangle"></i> عرض الأصول
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// رسم بياني لتوزيع الأصول حسب الموقع
+{% if assets_by_location %}
+const locationCtx = document.getElementById('locationChart').getContext('2d');
+const locationChart = new Chart(locationCtx, {
+    type: 'pie',
+    data: {
+        labels: [
+            {% for item in assets_by_location %}'{{ item[0] }}'{% if not loop.last %},{% endif %}{% endfor %}
+            {% if assets_without_location > 0 %},{% if assets_by_location %}'بدون موقع'{% endif %}{% endif %}
+        ],
+        datasets: [{
+            data: [
+                {% for item in assets_by_location %}{{ item[1] }}{% if not loop.last %},{% endif %}{% endfor %}
+                {% if assets_without_location > 0 %},{{ assets_without_location }}{% endif %}
+            ],
+            backgroundColor: [
+                '#FF6384',
+                '#36A2EB',
+                '#FFCE56',
+                '#4BC0C0',
+                '#9966FF',
+                '#FF9F40',
+                '#FF6B6B',
+                '#4ECDC4',
+                '#45B7D1',
+                '#96CEB4'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+{% endif %}
+
+// وظائف التصدير
+function exportLocationReport(format) {
+    if (format === 'pdf') {
+        window.open('/reports/locations/export/pdf', '_blank');
+    } else if (format === 'excel') {
+        window.open('/reports/locations/export/excel', '_blank');
+    }
+}
+
+// عرض أصول موقع معين
+function viewLocationAssets(locationId) {
+    window.open('/assets?location=' + locationId, '_blank');
+}
+
+// عرض الأصول بدون موقع
+function viewUnassignedAssets() {
+    window.open('/assets?location=none', '_blank');
+}
+
+// تهيئة جدول البيانات
+$(document).ready(function() {
+    $('#locationsTable').DataTable({
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Arabic.json"
+        },
+        "order": [[ 2, "desc" ]], // ترتيب حسب عدد الأصول
+        "pageLength": 25
+    });
+});
+</script>
+{% endblock %}

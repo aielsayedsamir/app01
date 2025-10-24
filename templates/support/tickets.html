@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block title %}تذاكر الدعم الفني{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-ticket-alt text-primary me-2"></i>
+                    تذاكر الدعم الفني
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support.support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item active">التذاكر</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أدوات البحث والتصفية -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-filter text-info me-2"></i>
+                            البحث والتصفية
+                        </h4>
+                        <a href="{{ url_for('support.create_ticket') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            تذكرة جديدة
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">البحث</label>
+                            <input type="text" class="form-control" name="search" 
+                                   value="{{ request.args.get('search', '') }}" 
+                                   placeholder="رقم التذكرة، العنوان، أو المُرسل">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">الحالة</label>
+                            <select class="form-select" name="status">
+                                <option value="">جميع الحالات</option>
+                                <option value="open" {{ 'selected' if request.args.get('status') == 'open' }}>مفتوحة</option>
+                                <option value="in_progress" {{ 'selected' if request.args.get('status') == 'in_progress' }}>قيد المعالجة</option>
+                                <option value="pending" {{ 'selected' if request.args.get('status') == 'pending' }}>معلقة</option>
+                                <option value="resolved" {{ 'selected' if request.args.get('status') == 'resolved' }}>محلولة</option>
+                                <option value="closed" {{ 'selected' if request.args.get('status') == 'closed' }}>مغلقة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">الأولوية</label>
+                            <select class="form-select" name="priority">
+                                <option value="">جميع الأولويات</option>
+                                <option value="critical" {{ 'selected' if request.args.get('priority') == 'critical' }}>حرجة</option>
+                                <option value="high" {{ 'selected' if request.args.get('priority') == 'high' }}>عالية</option>
+                                <option value="medium" {{ 'selected' if request.args.get('priority') == 'medium' }}>متوسطة</option>
+                                <option value="low" {{ 'selected' if request.args.get('priority') == 'low' }}>منخفضة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">الفئة</label>
+                            <select class="form-select" name="category">
+                                <option value="">جميع الفئات</option>
+                                <option value="hardware" {{ 'selected' if request.args.get('category') == 'hardware' }}>أجهزة</option>
+                                <option value="software" {{ 'selected' if request.args.get('category') == 'software' }}>برمجيات</option>
+                                <option value="network" {{ 'selected' if request.args.get('category') == 'network' }}>شبكة</option>
+                                <option value="access" {{ 'selected' if request.args.get('category') == 'access' }}>صلاحيات</option>
+                                <option value="other" {{ 'selected' if request.args.get('category') == 'other' }}>أخرى</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">المعين إليه</label>
+                            <select class="form-select" name="assigned_to">
+                                <option value="">الكل</option>
+                                <option value="me" {{ 'selected' if request.args.get('assigned_to') == 'me' }}>المعين لي</option>
+                                <option value="unassigned" {{ 'selected' if request.args.get('assigned_to') == 'unassigned' }}>غير معين</option>
+                                {% for tech in technicians %}
+                                <option value="{{ tech.id }}" {{ 'selected' if request.args.get('assigned_to') == tech.id|string }}>
+                                    {{ tech.full_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قائمة التذاكر -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-list text-primary me-2"></i>
+                            قائمة التذاكر
+                            <span class="badge bg-secondary ms-2">{{ tickets.total }}</span>
+                        </h4>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="refreshTickets()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                تحديث
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="bulkAssign()">
+                                <i class="fas fa-users me-1"></i>
+                                تعيين متعدد
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if tickets.items %}
+                        <div class="table-responsive">
+                            <table class="table table-nowrap table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                        </th>
+                                        <th>رقم التذكرة</th>
+                                        <th>العنوان</th>
+                                        <th>المُرسل</th>
+                                        <th>الفئة</th>
+                                        <th>الأولوية</th>
+                                        <th>الحالة</th>
+                                        <th>المعين إليه</th>
+                                        <th>العمر</th>
+                                        <th>آخر تحديث</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ticket in tickets.items %}
+                                    <tr class="{{ 'table-danger' if ticket.is_overdue else 'table-warning' if ticket.priority == 'critical' else '' }}">
+                                        <td>
+                                            <input type="checkbox" class="ticket-checkbox" value="{{ ticket.ticket_number }}">
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('support.view_ticket', ticket_number=ticket.ticket_number) }}" class="text-body fw-bold">
+                                                {{ ticket.ticket_number }}
+                                                {% if ticket.is_overdue %}
+                                                    <i class="fas fa-clock text-danger ms-1" title="متأخرة"></i>
+                                                {% endif %}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <div class="text-truncate" style="max-width: 200px;" title="{{ ticket.title }}">
+                                                {{ ticket.title }}
+                                            </div>
+                                            {% if ticket.asset %}
+                                                <small class="text-muted">
+                                                    <i class="fas fa-laptop me-1"></i>{{ ticket.asset.name }}
+                                                </small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>{{ ticket.requester_name }}</div>
+                                            {% if ticket.department %}
+                                                <small class="text-muted">{{ ticket.department }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ ticket.category|translate_category }}</span>
+                                            {% if ticket.subcategory %}
+                                                <br><small class="text-muted">{{ ticket.subcategory }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'danger' if ticket.priority == 'critical' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }}">
+                                                {{ ticket.priority|translate_priority }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'warning' if ticket.status == 'open' else 'info' if ticket.status == 'in_progress' else 'secondary' if ticket.status == 'pending' else 'success' if ticket.status == 'resolved' else 'dark' }}">
+                                                {{ ticket.status|translate_status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if ticket.assigned_to %}
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-xs me-2">
+                                                        <span class="avatar-title rounded-circle bg-primary text-white">
+                                                            {{ ticket.assigned_to.full_name[0] }}
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <div class="text-truncate">{{ ticket.assigned_to.full_name }}</div>
+                                                        {% if ticket.assigned_group %}
+                                                            <small class="text-muted">{{ ticket.assigned_group }}</small>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">غير معين</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="{{ 'text-danger' if ticket.age_in_hours > 48 else 'text-warning' if ticket.age_in_hours > 24 else '' }}">
+                                                {{ ticket.age_in_hours }}h
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ ticket.updated_at.strftime('%m-%d %H:%M') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('view_support_ticket', id=ticket.id) }}" 
+                                                   class="btn btn-outline-primary" title="عرض">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if ticket.status in ['open', 'in_progress', 'pending'] %}
+                                                <div class="btn-group btn-group-sm">
+                                                    <button type="button" class="btn btn-outline-success dropdown-toggle" 
+                                                            data-bs-toggle="dropdown" title="إجراءات">
+                                                        <i class="fas fa-cog"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu">
+                                                        <li>
+                                                            <a class="dropdown-item" href="#" onclick="assignTicket({{ ticket.id }})">
+                                                                <i class="fas fa-user-plus me-2"></i>تعيين
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="dropdown-item" href="#" onclick="updateStatus({{ ticket.id }}, 'in_progress')">
+                                                                <i class="fas fa-play me-2"></i>بدء المعالجة
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="dropdown-item" href="#" onclick="updateStatus({{ ticket.id }}, 'resolved')">
+                                                                <i class="fas fa-check me-2"></i>حل
+                                                            </a>
+                                                        </li>
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li>
+                                                            <a class="dropdown-item" href="#" onclick="createRemoteSession({{ ticket.id }})">
+                                                                <i class="fas fa-desktop me-2"></i>مساعدة عن بُعد
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if tickets.pages > 1 %}
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if tickets.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('support_tickets', page=tickets.prev_num, **request.args) }}">
+                                        السابق
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page_num in tickets.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != tickets.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('support_tickets', page=page_num, **request.args) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                        {% endif %}
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">…</span>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if tickets.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('support_tickets', page=tickets.next_num, **request.args) }}">
+                                        التالي
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-search text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد تذاكر</h5>
+                            <p class="text-muted">لم يتم العثور على تذاكر تطابق معايير البحث</p>
+                            <a href="{{ url_for('support_tickets') }}" class="btn btn-outline-primary">
+                                عرض جميع التذاكر
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal للتعيين السريع -->
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تعيين التذكرة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="assignForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">المعين إليه</label>
+                        <select class="form-select" name="assigned_to_id" required>
+                            <option value="">اختر فني</option>
+                            {% for tech in technicians %}
+                            <option value="{{ tech.id }}">{{ tech.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">المجموعة</label>
+                        <select class="form-select" name="assigned_group">
+                            <option value="">اختر مجموعة</option>
+                            <option value="helpdesk">مكتب المساعدة</option>
+                            <option value="network">الشبكة</option>
+                            <option value="security">الأمان</option>
+                            <option value="hardware">الأجهزة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">تعيين</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentTicketId = null;
+
+// تحديث قائمة التذاكر
+function refreshTickets() {
+    location.reload();
+}
+
+// تحديد/إلغاء تحديد جميع التذاكر
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.ticket-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAll.checked;
+    });
+}
+
+// تعيين تذكرة
+function assignTicket(ticketId) {
+    currentTicketId = ticketId;
+    const modal = new bootstrap.Modal(document.getElementById('assignModal'));
+    modal.show();
+}
+
+// معالجة نموذج التعيين
+document.getElementById('assignForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(`/support/tickets/${currentTicketId}/assign`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            location.reload();
+        }
+    })
+    .catch(error => console.error('خطأ في التعيين:', error));
+});
+
+// تحديث حالة التذكرة
+function updateStatus(ticketId, status) {
+    if (confirm(`هل تريد تحديث حالة التذكرة إلى "${status}"؟`)) {
+        const formData = new FormData();
+        formData.append('update_status', status);
+        formData.append('comment', `تم تحديث الحالة إلى ${status}`);
+        
+        fetch(`/support/tickets/${ticketId}/comment`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            }
+        })
+        .catch(error => console.error('خطأ في تحديث الحالة:', error));
+    }
+}
+
+// إنشاء جلسة مساعدة عن بُعد
+function createRemoteSession(ticketId) {
+    // يمكن إضافة modal لإنشاء جلسة المساعدة عن بُعد
+    alert('سيتم إضافة هذه الميزة قريباً');
+}
+
+// تعيين متعدد
+function bulkAssign() {
+    const selectedTickets = Array.from(document.querySelectorAll('.ticket-checkbox:checked'))
+                                 .map(cb => cb.value);
+    
+    if (selectedTickets.length === 0) {
+        alert('يرجى تحديد تذاكر للتعيين');
+        return;
+    }
+    
+    // يمكن إضافة modal للتعيين المتعدد
+    alert(`تم تحديد ${selectedTickets.length} تذكرة للتعيين`);
+}
+
+// تحديث الإحصائيات كل دقيقة
+setInterval(function() {
+    fetch('/api/support/tickets/stats')
+        .then(response => response.json())
+        .then(data => {
+            // يمكن تحديث عداد التذاكر في الصفحة
+            console.log('إحصائيات محدثة:', data);
+        })
+        .catch(error => console.error('خطأ في تحديث الإحصائيات:', error));
+}, 60000);
+</script>
+{% endblock %}

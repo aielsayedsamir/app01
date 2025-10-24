@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}النسخ الاحتياطي{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">النسخ الاحتياطي</h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="#">الإدارة</a></li>
+                        <li class="breadcrumb-item active">النسخ الاحتياطي</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات قاعدة البيانات -->
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-database text-primary me-2"></i>
+                        معلومات قاعدة البيانات
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if db_info %}
+                        {% if db_info.get('error') %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                خطأ: {{ db_info.error }}
+                            </div>
+                        {% else %}
+                            <div class="table-responsive">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>مسار النظام:</strong></td>
+                                        <td><code>{{ db_info.path }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>حجم قاعدة البيانات:</strong></td>
+                                        <td>{{ format_file_size(db_info.size) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>آخر تعديل:</strong></td>
+                                        <td>{{ db_info.modified.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>عدد الجداول:</strong></td>
+                                        <td>{{ db_info.table_count }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>سلامة البيانات:</strong></td>
+                                        <td>
+                                            {% if db_info.integrity %}
+                                                <span class="badge bg-success">سليمة</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">تحتاج فحص</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            لم يتم العثور على قاعدة البيانات
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-plus-circle text-success me-2"></i>
+                            إنشاء نسخة احتياطية جديدة
+                        </h4>
+                        <button type="button" class="btn btn-info btn-sm" onclick="refreshBackupInfo()">
+                            <i class="fas fa-sync-alt me-1"></i>
+                            تحديث المعلومات
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>ملاحظة:</strong> ينصح بإنشاء نسخة احتياطية بشكل دوري لضمان سلامة البيانات.
+                    </div>
+
+                    <form action="{{ url_for('admin_create_backup') }}" method="POST" id="backupForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">نوع النسخة الاحتياطية:</label>
+                                    <select name="backup_type" class="form-select" required>
+                                        <option value="copy">نسخة مباشرة (سريعة)</option>
+                                        <option value="sql">نسخة SQL (متوافقة)</option>
+                                        <option value="full">نسخة كاملة (شاملة)</option>
+                                    </select>
+                                    <div class="form-text">
+                                        <small>
+                                            <strong>نسخة مباشرة:</strong> نسخ ملف قاعدة البيانات مباشرة<br>
+                                            <strong>نسخة SQL:</strong> تصدير البيانات كـ SQL<br>
+                                            <strong>نسخة كاملة:</strong> تشمل قاعدة البيانات والملفات المرفوعة
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">معلومات النسخة الاحتياطية:</label>
+                                    <div class="bg-light p-3 rounded">
+                                        {% if stats %}
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <div class="text-primary">
+                                                        <i class="fas fa-archive fs-4"></i>
+                                                        <div class="mt-1">
+                                                            <strong>{{ stats.total_count }}</strong>
+                                                            <div class="small text-muted">إجمالي النسخ</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div class="text-success">
+                                                        <i class="fas fa-hdd fs-4"></i>
+                                                        <div class="mt-1">
+                                                            <strong>{{ format_file_size(stats.total_size) }}</strong>
+                                                            <div class="small text-muted">الحجم الإجمالي</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div class="text-info">
+                                                        <i class="fas fa-clock fs-4"></i>
+                                                        <div class="mt-1">
+                                                            {% if stats.latest_backup %}
+                                                                <strong>{{ stats.latest_backup.created_at.strftime('%m-%d') }}</strong>
+                                                                <div class="small text-muted">آخر نسخة</div>
+                                                            {% else %}
+                                                                <strong>-</strong>
+                                                                <div class="small text-muted">لا توجد نسخ</div>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success btn-lg" id="createBackupBtn">
+                                <i class="fas fa-download me-2"></i>
+                                إنشاء نسخة احتياطية (قيد التطوير)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- النسخ الاحتياطية الحالية -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-list text-primary me-2"></i>
+                            النسخ الاحتياطية الحالية
+                        </h4>
+                        <div>
+                            <button type="button" class="btn btn-warning btn-sm me-2" onclick="cleanOldBackups()">
+                                <i class="fas fa-broom me-1"></i>
+                                تنظيف النسخ القديمة
+                            </button>
+                            <button type="button" class="btn btn-info btn-sm" onclick="loadBackups()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                تحديث القائمة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if backups %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>اسم الملف</th>
+                                        <th>النوع</th>
+                                        <th>الحجم</th>
+                                        <th>تاريخ الإنشاء</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backupsTableBody">
+                                    {% for backup in backups %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-file-archive text-primary me-2"></i>
+                                            <code>{{ backup.filename }}</code>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if backup.type == 'full' else 'info' if backup.type == 'sql' else 'primary' }}">
+                                                {{ get_backup_type_name(backup.type) }}
+                                            </span>
+                                        </td>
+                                        <td>{{ format_file_size(backup.size) }}</td>
+                                        <td>{{ backup.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('admin_download_backup', filename=backup.filename) }}" 
+                                                   class="btn btn-outline-primary" title="تحميل">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-outline-success" 
+                                                        onclick="restoreBackup('{{ backup.filename }}')" title="استعادة">
+                                                    <i class="fas fa-upload"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger" 
+                                                        onclick="deleteBackup('{{ backup.filename }}')" title="حذف">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-archive text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد نسخ احتياطية</h5>
+                            <p class="text-muted">قم بإنشاء نسخة احتياطية جديدة لحفظ بياناتك</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal للتأكيد -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalTitle">تأكيد العملية</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">
+                هل أنت متأكد من هذا الإجراء؟
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" id="confirmModalBtn">تأكيد</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// تحديث معلومات النسخ الاحتياطي
+function refreshBackupInfo() {
+    fetch('{{ url_for("admin_backup_info") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('خطأ في تحديث المعلومات:', error);
+        });
+}
+
+// تحميل قائمة النسخ الاحتياطية
+function loadBackups() {
+    location.reload();
+}
+
+// حذف نسخة احتياطية
+function deleteBackup(filename) {
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    document.getElementById('confirmModalTitle').textContent = 'حذف نسخة احتياطية';
+    document.getElementById('confirmModalBody').innerHTML = `
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            هل أنت متأكد من حذف النسخة الاحتياطية؟
+        </div>
+        <p><strong>اسم الملف:</strong> <code>${filename}</code></p>
+        <p class="text-danger"><strong>تحذير:</strong> لا يمكن التراجع عن هذا الإجراء!</p>
+    `;
+    
+    document.getElementById('confirmModalBtn').onclick = function() {
+        fetch(`{{ url_for('admin_delete_backup', filename='FILENAME') }}`.replace('FILENAME', filename), {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            modal.hide();
+            if (data.success) {
+                showAlert('success', data.message);
+                loadBackups();
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .catch(error => {
+            modal.hide();
+            showAlert('danger', 'حدث خطأ أثناء الحذف');
+        });
+    };
+    
+    modal.show();
+}
+
+// استعادة نسخة احتياطية
+function restoreBackup(filename) {
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    document.getElementById('confirmModalTitle').textContent = 'استعادة نسخة احتياطية';
+    document.getElementById('confirmModalBody').innerHTML = `
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>تحذير مهم!</strong>
+        </div>
+        <p>سيتم استبدال قاعدة البيانات الحالية بالنسخة الاحتياطية:</p>
+        <p><strong>اسم الملف:</strong> <code>${filename}</code></p>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            سيتم إنشاء نسخة أمان من البيانات الحالية تلقائياً قبل الاستعادة.
+        </div>
+        <p class="text-danger"><strong>هل أنت متأكد من المتابعة؟</strong></p>
+    `;
+    
+    document.getElementById('confirmModalBtn').textContent = 'استعادة';
+    document.getElementById('confirmModalBtn').className = 'btn btn-warning';
+    
+    document.getElementById('confirmModalBtn').onclick = function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>جاري الاستعادة...';
+        
+        fetch(`{{ url_for('admin_restore_backup', filename='FILENAME') }}`.replace('FILENAME', filename), {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            modal.hide();
+            btn.disabled = false;
+            btn.innerHTML = 'استعادة';
+            btn.className = 'btn btn-danger';
+            
+            if (data.success) {
+                showAlert('success', data.message);
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .catch(error => {
+            modal.hide();
+            btn.disabled = false;
+            btn.innerHTML = 'استعادة';
+            btn.className = 'btn btn-danger';
+            showAlert('danger', 'حدث خطأ أثناء الاستعادة');
+        });
+    };
+    
+    modal.show();
+}
+
+// تنظيف النسخ القديمة
+function cleanOldBackups() {
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    document.getElementById('confirmModalTitle').textContent = 'تنظيف النسخ القديمة';
+    document.getElementById('confirmModalBody').innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-broom me-2"></i>
+            سيتم حذف النسخ الاحتياطية القديمة (أكثر من 30 يوم) مع الاحتفاظ بأحدث 10 نسخ.
+        </div>
+        <p>هل تريد المتابعة؟</p>
+    `;
+    
+    document.getElementById('confirmModalBtn').textContent = 'تنظيف';
+    document.getElementById('confirmModalBtn').className = 'btn btn-warning';
+    
+    document.getElementById('confirmModalBtn').onclick = function() {
+        fetch('{{ url_for("admin_clean_backups") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'keep_days=30&keep_count=10'
+        })
+        .then(response => response.json())
+        .then(data => {
+            modal.hide();
+            if (data.success) {
+                showAlert('success', `تم حذف ${data.deleted_count} نسخة احتياطية قديمة`);
+                loadBackups();
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .catch(error => {
+            modal.hide();
+            showAlert('danger', 'حدث خطأ أثناء التنظيف');
+        });
+    };
+    
+    modal.show();
+}
+
+// عرض التنبيهات
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // إزالة التنبيه تلقائياً بعد 5 ثوان
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+// معالجة إرسال نموذج النسخ الاحتياطي
+document.getElementById('backupForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('createBackupBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>جاري الإنشاء...';
+    
+    // إعادة تفعيل الزر بعد 10 ثوان (في حالة عدم إعادة تحميل الصفحة)
+    setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-download me-2"></i>إنشاء نسخة احتياطية';
+    }, 10000);
+});
+</script>
+document.getElementById('backupForm').addEventListener('submit', function(e) {
+    const btn = document.getElementById('createBackupBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإنشاء...';
+    
+    // إعادة تفعيل الزر بعد 3 ثواني
+    setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-download"></i> إنشاء نسخة احتياطية';
+        refreshBackupsList();
+    }, 3000);
+});
+</script>
+{% endblock %}

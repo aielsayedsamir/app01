@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-08-13T11:00:18.783939",
+  "system_resources": true,
+  "python_processes": [
+    {
+      "pid": 4848,
+      "name": "pythonw.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\.codegeex\\mamba\\envs\\codegeex-agent\\pythonw.exe -m codegeex_mcp_tools.terminal",
+      "memory_mb": 97.30078125,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 9124,
+      "name": "pythonw.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\.codegeex\\mamba\\envs\\codegeex-agent\\pythonw.exe -m codegeex_mcp_tools.frontend",
+      "memory_mb": 97.171875,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 9912,
+      "name": "python.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\AppData\\Local\\Programs\\Python\\Python313\\python.exe diagnose_crashes.py",
+      "memory_mb": 21.3046875,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 11100,
+      "name": "pythonw.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\.codegeex\\mamba\\envs\\codegeex-agent\\pythonw.exe -m codegeex_mcp_tools.backend",
+      "memory_mb": 97.12109375,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 18828,
+      "name": "python.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\AppData\\Local\\Programs\\Python\\Python313\\python.exe start_system.py",
+      "memory_mb": 71.1015625,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 18920,
+      "name": "pythonw.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\.codegeex\\mamba\\envs\\codegeex-agent\\pythonw.exe CodeGeeXAgent.py --port 11435 --python_cmd C:\\Users\\Elsayed Samir\\.codegeex\\mamba\\envs\\codegeex-agent\\pythonw.exe",
+      "memory_mb": 106.37109375,
+      "cpu_percent": 0.0
+    },
+    {
+      "pid": 21528,
+      "name": "python.exe",
+      "cmdline": "C:\\Users\\Elsayed Samir\\AppData\\Local\\Programs\\Python\\Python313\\python.exe start_system.py",
+      "memory_mb": 72.08984375,
+      "cpu_percent": 0.0
+    }
+  ],
+  "database_integrity": true,
+  "port_conflicts": true,
+  "file_permissions": true,
+  "module_imports": true,
+  "app_startup": true
+}

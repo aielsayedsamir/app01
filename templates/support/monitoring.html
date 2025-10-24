@@ -1,0 +1,687 @@
+{% extends "base.html" %}
+
+{% block title %}مراقبة الأنظمة{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-chart-line text-warning me-2"></i>
+                    مراقبة الأنظمة
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item active">مراقبة الأنظمة</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إحصائيات الأنظمة -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">أنظمة متصلة</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-success" data-target="{{ online_systems }}">{{ online_systems }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-success">
+                                <span class="avatar-title rounded-circle bg-success">
+                                    <i class="fas fa-check-circle font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">أنظمة منقطعة</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-danger" data-target="{{ offline_systems }}">{{ offline_systems }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-danger">
+                                <span class="avatar-title rounded-circle bg-danger">
+                                    <i class="fas fa-times-circle font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">تحذيرات</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-warning" data-target="{{ warning_systems }}">{{ warning_systems }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-warning">
+                                <span class="avatar-title rounded-circle bg-warning">
+                                    <i class="fas fa-exclamation-triangle font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <span class="text-muted mb-3 lh-1 d-block text-truncate">حالات حرجة</span>
+                            <h4 class="mb-3">
+                                <span class="counter-value text-danger" data-target="{{ critical_systems }}">{{ critical_systems }}</span>
+                            </h4>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="avatar-sm rounded-circle bg-danger">
+                                <span class="avatar-title rounded-circle bg-danger">
+                                    <i class="fas fa-skull-crossbones font-size-24"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إجراءات سريعة -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        إجراءات سريعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-success btn-lg w-100" onclick="scanNetwork()">
+                                <i class="fas fa-search me-2"></i>
+                                فحص الشبكة
+                            </button>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-info btn-lg w-100" onclick="updateAll()">
+                                <i class="fas fa-sync-alt me-2"></i>
+                                تحديث الكل
+                            </button>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-warning btn-lg w-100" onclick="securityScan()">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                فحص أمني
+                            </button>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-primary btn-lg w-100" onclick="generateReport()">
+                                <i class="fas fa-file-alt me-2"></i>
+                                تقرير
+                            </button>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-secondary btn-lg w-100" onclick="exportData()">
+                                <i class="fas fa-download me-2"></i>
+                                تصدير
+                            </button>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                            <button type="button" class="btn btn-dark btn-lg w-100" onclick="viewLogs()">
+                                <i class="fas fa-list me-2"></i>
+                                السجلات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- الأنظمة الحديثة -->
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-desktop text-primary me-2"></i>
+                            حالة الأنظمة
+                        </h4>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="refreshSystems()">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                تحديث
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-filter me-1"></i>
+                                تصفية
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="filterSystems('all')">جميع الأنظمة</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterSystems('online')">متصلة فقط</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterSystems('offline')">منقطعة فقط</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterSystems('warning')">تحذيرات فقط</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterSystems('critical')">حرجة فقط</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_systems %}
+                        <div class="table-responsive">
+                            <table class="table table-nowrap table-hover" id="systemsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>النظام</th>
+                                        <th>الحالة</th>
+                                        <th>المعالج</th>
+                                        <th>الذاكرة</th>
+                                        <th>القرص</th>
+                                        <th>آخر اتصال</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for system in recent_systems %}
+                                    <tr class="system-row" data-status="{{ system.status }}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-xs me-2">
+                                                    <span class="avatar-title rounded-circle bg-{{ 'success' if system.status == 'online' else 'danger' if system.status == 'offline' else 'warning' }}">
+                                                        <i class="fas fa-{{ 'desktop' if system.asset.category.name == 'كمبيوتر' else 'server' if 'خادم' in system.asset.category.name else 'laptop' }}"></i>
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        <a href="{{ url_for('view_system_monitoring', asset_id=system.asset_id) }}" class="text-decoration-none">
+                                                            {{ system.hostname or system.asset.name }}
+                                                        </a>
+                                                    </h6>
+                                                    <small class="text-muted">{{ system.ip_address or 'غير محدد' }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if system.status == 'online' else 'danger' if system.status == 'offline' else 'warning' if system.status == 'warning' else 'danger' }}">
+                                                {{ system.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                                    <div class="progress-bar bg-{{ 'success' if system.cpu_usage < 70 else 'warning' if system.cpu_usage < 90 else 'danger' }}" 
+                                                         style="width: {{ system.cpu_usage }}%"></div>
+                                                </div>
+                                                <small class="text-muted">{{ system.cpu_usage }}%</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                                    <div class="progress-bar bg-{{ 'success' if system.memory_usage < 70 else 'warning' if system.memory_usage < 90 else 'danger' }}" 
+                                                         style="width: {{ system.memory_usage }}%"></div>
+                                                </div>
+                                                <small class="text-muted">{{ system.memory_usage }}%</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                                    <div class="progress-bar bg-{{ 'success' if system.disk_usage < 70 else 'warning' if system.disk_usage < 90 else 'danger' }}" 
+                                                         style="width: {{ system.disk_usage }}%"></div>
+                                                </div>
+                                                <small class="text-muted">{{ system.disk_usage }}%</small>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if system.last_seen %}
+                                                <small class="text-muted">
+                                                    {{ system.last_seen.strftime('%m-%d %H:%M') }}
+                                                </small>
+                                            {% else %}
+                                                <small class="text-muted">لم يتصل</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-outline-primary" 
+                                                        onclick="viewSystemDetails({{ system.asset_id }})" title="تفاصيل">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button type="button" class="btn btn-outline-success dropdown-toggle" 
+                                                            data-bs-toggle="dropdown" title="أوامر">
+                                                        <i class="fas fa-terminal"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu">
+                                                        <li><a class="dropdown-item" href="#" onclick="executeCommand({{ system.asset_id }}, 'restart')">
+                                                            <i class="fas fa-redo me-2"></i>إعادة تشغيل
+                                                        </a></li>
+                                                        <li><a class="dropdown-item" href="#" onclick="executeCommand({{ system.asset_id }}, 'shutdown')">
+                                                            <i class="fas fa-power-off me-2"></i>إيقاف تشغيل
+                                                        </a></li>
+                                                        <li><a class="dropdown-item" href="#" onclick="executeCommand({{ system.asset_id }}, 'update')">
+                                                            <i class="fas fa-sync-alt me-2"></i>تحديث
+                                                        </a></li>
+                                                        <li><a class="dropdown-item" href="#" onclick="executeCommand({{ system.asset_id }}, 'scan')">
+                                                            <i class="fas fa-search me-2"></i>فحص أمني
+                                                        </a></li>
+                                                    </ul>
+                                                </div>
+                                                {% if system.status == 'online' %}
+                                                <button type="button" class="btn btn-outline-info" 
+                                                        onclick="remoteConnect({{ system.asset_id }})" title="اتصال عن بُعد">
+                                                    <i class="fas fa-desktop"></i>
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-desktop text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">لا توجد أنظمة للمراقبة</h5>
+                            <p class="text-muted">لم يتم تكوين أي أنظمة للمراقبة بعد</p>
+                            <button type="button" class="btn btn-primary" onclick="addSystem()">
+                                <i class="fas fa-plus me-2"></i>
+                                إضافة نظام للمراقبة
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- التنبيهات الأمنية -->
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-shield-alt text-danger me-2"></i>
+                            التنبيهات الأمنية
+                        </h4>
+                        <span class="badge bg-danger">{{ security_alerts|length }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if security_alerts %}
+                        <div class="timeline">
+                            {% for alert in security_alerts %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker">
+                                    <div class="avatar-xs">
+                                        <span class="avatar-title rounded-circle bg-{{ 'danger' if alert.severity == 'critical' else 'warning' if alert.severity == 'high' else 'info' }}">
+                                            <i class="fas fa-{{ 'skull-crossbones' if alert.alert_type == 'malware' else 'user-secret' if alert.alert_type == 'intrusion' else 'bug' if alert.alert_type == 'vulnerability' else 'exclamation-triangle' }}"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="mb-1">{{ alert.title }}</h6>
+                                        <span class="badge bg-{{ 'danger' if alert.severity == 'critical' else 'warning' if alert.severity == 'high' else 'info' }}">
+                                            {{ alert.severity }}
+                                        </span>
+                                    </div>
+                                    <p class="text-muted mb-2">{{ alert.description[:100] }}{% if alert.description|length > 100 %}...{% endif %}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {{ alert.detected_at.strftime('%m-%d %H:%M') }}
+                                        </small>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-primary" 
+                                                    onclick="viewAlert({{ alert.id }})" title="عرض">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-success" 
+                                                    onclick="resolveAlert({{ alert.id }})" title="حل">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="#" class="btn btn-outline-danger btn-sm">
+                                عرض جميع التنبيهات
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-shield-check text-success" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3 text-success">لا توجد تنبيهات أمنية</h5>
+                            <p class="text-muted">جميع الأنظمة آمنة</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-chart-pie text-info me-2"></i>
+                        إحصائيات سريعة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-success">{{ online_systems }}</h4>
+                                <p class="text-muted mb-0">متصل</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-danger">{{ offline_systems }}</h4>
+                            <p class="text-muted mb-0">منقطع</p>
+                        </div>
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-warning">{{ warning_systems }}</h4>
+                                <p class="text-muted mb-0">تحذير</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-danger">{{ critical_systems }}</h4>
+                            <p class="text-muted mb-0">حرج</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6>معدل الاستجابة</h6>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-success" style="width: {{ ((online_systems / (online_systems + offline_systems)) * 100) if (online_systems + offline_systems) > 0 else 0 }}%"></div>
+                        </div>
+                        <small class="text-muted">
+                            {{ ((online_systems / (online_systems + offline_systems)) * 100)|round(1) if (online_systems + offline_systems) > 0 else 0 }}% من الأنظمة متصلة
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal لتنفيذ الأوامر -->
+<div class="modal fade" id="commandModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تنفيذ أمر عن بُعد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>تحذير:</strong> هذا الإجراء سيؤثر على النظام المستهدف.
+                </div>
+                <div id="commandDetails"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" id="confirmCommand">تنفيذ الأمر</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAssetId = null;
+let currentCommand = null;
+
+// عرض تفاصيل النظام
+function viewSystemDetails(assetId) {
+    window.location.href = `/support/monitoring/${assetId}`;
+}
+
+// تنفيذ أمر عن بُعد
+function executeCommand(assetId, command) {
+    currentAssetId = assetId;
+    currentCommand = command;
+    
+    const commandNames = {
+        'restart': 'إعادة تشغيل النظام',
+        'shutdown': 'إيقاف تشغيل النظام',
+        'update': 'تحديث النظام',
+        'scan': 'فحص أمني للنظام'
+    };
+    
+    document.getElementById('commandDetails').innerHTML = `
+        <p><strong>النظام:</strong> Asset ID ${assetId}</p>
+        <p><strong>الأمر:</strong> ${commandNames[command]}</p>
+        <p>هل تريد المتابعة؟</p>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('commandModal'));
+    modal.show();
+}
+
+// تأكيد تنفيذ الأمر
+document.getElementById('confirmCommand').addEventListener('click', function() {
+    const formData = new FormData();
+    formData.append('asset_id', currentAssetId);
+    formData.append('command_type', currentCommand);
+    
+    fetch('/support/remote-command', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('تم إرسال الأمر بنجاح');
+            bootstrap.Modal.getInstance(document.getElementById('commandModal')).hide();
+        } else {
+            alert('حدث خطأ في إرسال الأمر');
+        }
+    })
+    .catch(error => {
+        console.error('خطأ:', error);
+        alert('حدث خطأ في إرسال الأمر');
+    });
+});
+
+// اتصال عن بُعد
+function remoteConnect(assetId) {
+    if (confirm('هل تريد بدء جلسة اتصال عن بُعد مع هذا النظام؟')) {
+        // إنشاء جلسة مساعدة عن بُعد
+        const formData = new FormData();
+        formData.append('asset_id', assetId);
+        formData.append('session_type', 'remote_control');
+        
+        // يمكن إضافة منطق إنشاء الجلسة هنا
+        alert('سيتم بدء جلسة الاتصال عن بُعد');
+    }
+}
+
+// عرض تنبيه أمني
+function viewAlert(alertId) {
+    alert(`عرض تفاصيل التنبيه: ${alertId}`);
+}
+
+// حل تنبيه أمني
+function resolveAlert(alertId) {
+    if (confirm('هل تريد وضع علامة "تم الحل" على هذا التنبيه؟')) {
+        alert('تم حل التنبيه');
+        location.reload();
+    }
+}
+
+// تصفية الأنظمة
+function filterSystems(status) {
+    const rows = document.querySelectorAll('.system-row');
+    
+    rows.forEach(row => {
+        if (status === 'all' || row.dataset.status === status) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// تحديث الأنظمة
+function refreshSystems() {
+    location.reload();
+}
+
+// فحص الشبكة
+function scanNetwork() {
+    if (confirm('هل تريد بدء فحص شامل للشبكة؟ قد يستغرق هذا بعض الوقت.')) {
+        alert('جاري فحص الشبكة...');
+        // يمكن إضافة منطق الفحص هنا
+    }
+}
+
+// تحديث جميع الأنظمة
+function updateAll() {
+    if (confirm('هل تريد إرسال أمر التحديث لجميع الأنظمة المتصلة؟')) {
+        alert('جاري إرسال أوامر التحديث...');
+        // يمكن إضافة منطق التحديث هنا
+    }
+}
+
+// فحص أمني شامل
+function securityScan() {
+    if (confirm('هل تريد بدء فحص أمني شامل لجميع الأنظمة؟')) {
+        alert('جاري بدء الفحص الأمني...');
+        // يمكن إضافة منطق الفحص الأمني هنا
+    }
+}
+
+// إنشاء تقرير
+function generateReport() {
+    alert('سيتم إنشاء تقرير مراقبة الأنظمة');
+}
+
+// تصدير البيانات
+function exportData() {
+    alert('سيتم تصدير بيانات المراقبة');
+}
+
+// عرض السجلات
+function viewLogs() {
+    alert('سيتم عرض سجلات النظام');
+}
+
+// إضافة نظام للمراقبة
+function addSystem() {
+    alert('سيتم إضافة نظام جديد للمراقبة');
+}
+
+// تحديث الإحصائيات كل 30 ثانية
+setInterval(function() {
+    fetch('/api/support/monitoring/stats')
+        .then(response => response.json())
+        .then(data => {
+            // تحديث الأرقام
+            document.querySelector('[data-target="{{ online_systems }}"]').textContent = data.online;
+            document.querySelector('[data-target="{{ offline_systems }}"]').textContent = data.offline;
+            document.querySelector('[data-target="{{ warning_systems }}"]').textContent = data.warning;
+            document.querySelector('[data-target="{{ critical_systems }}"]').textContent = data.critical;
+        })
+        .catch(error => console.error('خطأ في تحديث الإحصائيات:', error));
+}, 30000);
+
+// تحديث شريط التقدم للموارد
+function updateResourceBars() {
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = parseFloat(bar.style.width);
+        if (width > 90) {
+            bar.classList.remove('bg-success', 'bg-warning');
+            bar.classList.add('bg-danger');
+        } else if (width > 70) {
+            bar.classList.remove('bg-success', 'bg-danger');
+            bar.classList.add('bg-warning');
+        } else {
+            bar.classList.remove('bg-warning', 'bg-danger');
+            bar.classList.add('bg-success');
+        }
+    });
+}
+
+// تشغيل تحديث شريط التقدم عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', updateResourceBars);
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 30px;
+    height: calc(100% + 10px);
+    width: 2px;
+    background-color: #e9ecef;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    border-left: 3px solid #007bff;
+}
+
+.progress {
+    height: 6px;
+}
+
+.system-row:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+</style>
+{% endblock %}

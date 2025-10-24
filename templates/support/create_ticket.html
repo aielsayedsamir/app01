@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block title %}إنشاء تذكرة دعم فني جديدة{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0">
+                    <i class="fas fa-plus-circle text-success me-2"></i>
+                    إنشاء تذكرة دعم فني جديدة
+                </h4>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support.support_dashboard') }}">الدعم الفني</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('support.support_tickets') }}">التذاكر</a></li>
+                        <li class="breadcrumb-item active">إنشاء تذكرة</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-edit text-primary me-2"></i>
+                        تفاصيل التذكرة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="ticketForm">
+                        <!-- معلومات أساسية -->
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">عنوان التذكرة <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="title" required 
+                                       placeholder="وصف مختصر للمشكلة">
+                                <div class="form-text">اكتب عنواناً واضحاً ومختصراً يصف المشكلة</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الفئة <span class="text-danger">*</span></label>
+                                <select class="form-select" name="category" required onchange="updateSubcategories()">
+                                    <option value="">اختر الفئة</option>
+                                    <option value="hardware">مشاكل الأجهزة</option>
+                                    <option value="software">مشاكل البرمجيات</option>
+                                    <option value="network">مشاكل الشبكة</option>
+                                    <option value="access">صلاحيات الوصول</option>
+                                    <option value="email">البريد الإلكتروني</option>
+                                    <option value="printer">الطابعات</option>
+                                    <option value="phone">الهاتف</option>
+                                    <option value="other">أخرى</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الفئة الفرعية</label>
+                                <select class="form-select" name="subcategory" id="subcategorySelect">
+                                    <option value="">اختر الفئة الفرعية</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">الأولوية</label>
+                                <select class="form-select" name="priority" onchange="updatePriorityInfo()">
+                                    <option value="low">منخفضة</option>
+                                    <option value="medium" selected>متوسطة</option>
+                                    <option value="high">عالية</option>
+                                    <option value="critical">حرجة</option>
+                                </select>
+                                <div class="form-text" id="priorityInfo">
+                                    متوسطة: سيتم الرد خلال يومين عمل
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">الإلحاح</label>
+                                <select class="form-select" name="urgency">
+                                    <option value="low">منخفض</option>
+                                    <option value="medium" selected>متوسط</option>
+                                    <option value="high">عالي</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">التأثير</label>
+                                <select class="form-select" name="impact">
+                                    <option value="low">منخفض</option>
+                                    <option value="medium" selected>متوسط</option>
+                                    <option value="high">عالي</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- وصف المشكلة -->
+                        <div class="mb-3">
+                            <label class="form-label">وصف المشكلة <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="description" rows="6" required 
+                                      placeholder="اشرح المشكلة بالتفصيل...&#10;&#10;- ما هي المشكلة بالضبط؟&#10;- متى بدأت المشكلة؟&#10;- ما الخطوات التي قمت بها؟&#10;- هل هناك رسائل خطأ؟"></textarea>
+                            <div class="form-text">
+                                كلما كان الوصف أكثر تفصيلاً، كلما كان الحل أسرع
+                            </div>
+                        </div>
+
+                        <!-- معلومات إضافية -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">رقم الهاتف</label>
+                                <input type="tel" class="form-control" name="phone" 
+                                       placeholder="للتواصل السريع">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">القسم</label>
+                                <input type="text" class="form-control" name="department" 
+                                       placeholder="اسم القسم أو الإدارة">
+                            </div>
+                        </div>
+
+                        <!-- الأصل المرتبط -->
+                        <div class="mb-3">
+                            <label class="form-label">الأصل المرتبط (اختياري)</label>
+                            <select class="form-select" name="asset_id">
+                                <option value="">لا يوجد أصل مرتبط</option>
+                                {% for asset in assets %}
+                                <option value="{{ asset.id }}">
+                                    {{ asset.name }} ({{ asset.asset_tag }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                اختر الأصل المرتبط بالمشكلة إن وجد
+                            </div>
+                        </div>
+
+                        <!-- المرفقات -->
+                        <div class="mb-3">
+                            <label class="form-label">المرفقات</label>
+                            <input type="file" class="form-control" name="attachments" multiple 
+                                   accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.txt,.zip">
+                            <div class="form-text">
+                                يمكنك إرفاق صور للمشكلة، لقطات شاشة، أو ملفات أخرى (حد أقصى 10 ميجا لكل ملف)
+                            </div>
+                        </div>
+
+                        <!-- أزرار الإجراءات -->
+                        <div class="text-end">
+                            <a href="{{ url_for('support.support_tickets') }}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-1"></i>
+                                إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>
+                                إرسال التذكرة
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات مساعدة -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-info-circle text-info me-2"></i>
+                        نصائح مفيدة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb me-2"></i>قبل إنشاء التذكرة</h6>
+                        <ul class="mb-0">
+                            <li>تحقق من <a href="{{ url_for('knowledge_base') }}" target="_blank">قاعدة المعرفة</a></li>
+                            <li>جرب إعادة تشغيل الجهاز</li>
+                            <li>تأكد من اتصال الشبكة</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6><i class="fas fa-clock me-2"></i>أوقات الاستجابة</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><span class="badge bg-danger">حرجة</span></td>
+                                    <td>4 ساعات</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-warning">عالية</span></td>
+                                    <td>8 ساعات</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-info">متوسطة</span></td>
+                                    <td>2 أيام عمل</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">منخفضة</span></td>
+                                    <td>5 أيام عمل</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6><i class="fas fa-phone me-2"></i>للطوارئ</h6>
+                        <p class="mb-2">
+                            <strong>هاتف الطوارئ:</strong><br>
+                            <span class="text-primary">123-456-7890</span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>بريد الطوارئ:</strong><br>
+                            <span class="text-primary">emergency@company.com</span>
+                        </p>
+                    </div>
+
+                    <div>
+                        <h6><i class="fas fa-question-circle me-2"></i>تحتاج مساعدة؟</h6>
+                        <p class="mb-2">
+                            <a href="{{ url_for('knowledge_base') }}" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-book me-1"></i>
+                                قاعدة المعرفة
+                            </a>
+                        </p>
+                        <p class="mb-0">
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="requestRemoteHelp()">
+                                <i class="fas fa-desktop me-1"></i>
+                                مساعدة عن بُعد
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معاينة التذكرة -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-eye text-success me-2"></i>
+                        معاينة التذكرة
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div id="ticketPreview">
+                        <p class="text-muted">املأ النموذج لرؤية معاينة التذكرة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// الفئات الفرعية
+const subcategories = {
+    'hardware': [
+        'كمبيوتر لا يعمل',
+        'شاشة معطلة',
+        'لوحة مفاتيح/فأرة',
+        'مشاكل الصوت',
+        'مشاكل USB',
+        'بطء الجهاز'
+    ],
+    'software': [
+        'تثبيت برنامج',
+        'إزالة برنامج',
+        'تحديث برنامج',
+        'رسائل خطأ',
+        'برنامج لا يعمل',
+        'ترخيص البرنامج'
+    ],
+    'network': [
+        'لا يوجد اتصال إنترنت',
+        'اتصال بطيء',
+        'مشاكل WiFi',
+        'مشاكل VPN',
+        'مشاركة الملفات',
+        'مشاكل الخادم'
+    ],
+    'access': [
+        'نسيت كلمة المرور',
+        'حساب مقفل',
+        'صلاحيات ملف',
+        'صلاحيات نظام',
+        'إنشاء حساب جديد',
+        'إلغاء حساب'
+    ],
+    'email': [
+        'لا يمكن إرسال البريد',
+        'لا يمكن استقبال البريد',
+        'مشاكل Outlook',
+        'مرفقات لا تعمل',
+        'بريد مزعج',
+        'إعداد البريد'
+    ],
+    'printer': [
+        'طابعة لا تعمل',
+        'جودة طباعة سيئة',
+        'ورق عالق',
+        'نفاد الحبر',
+        'تثبيت طابعة',
+        'مشاركة طابعة'
+    ],
+    'phone': [
+        'هاتف لا يعمل',
+        'مشاكل الصوت',
+        'تحويل المكالمات',
+        'البريد الصوتي',
+        'إعداد الهاتف',
+        'خط إضافي'
+    ]
+};
+
+// تحديث الفئات الفرعية
+function updateSubcategories() {
+    const category = document.querySelector('select[name="category"]').value;
+    const subcategorySelect = document.getElementById('subcategorySelect');
+    
+    subcategorySelect.innerHTML = '<option value="">اختر الفئة الفرعية</option>';
+    
+    if (category && subcategories[category]) {
+        subcategories[category].forEach(sub => {
+            const option = document.createElement('option');
+            option.value = sub;
+            option.textContent = sub;
+            subcategorySelect.appendChild(option);
+        });
+    }
+    
+    updatePreview();
+}
+
+// تحديث معلومات الأولوية
+function updatePriorityInfo() {
+    const priority = document.querySelector('select[name="priority"]').value;
+    const priorityInfo = document.getElementById('priorityInfo');
+    
+    const info = {
+        'low': 'منخفضة: سيتم الرد خلال 5 أيام عمل',
+        'medium': 'متوسطة: سيتم الرد خلال يومين عمل',
+        'high': 'عالية: سيتم الرد خلال 8 ساعات',
+        'critical': 'حرجة: سيتم الرد خلال 4 ساعات'
+    };
+    
+    priorityInfo.textContent = info[priority] || '';
+    updatePreview();
+}
+
+// تحديث معاينة التذكرة
+function updatePreview() {
+    const title = document.querySelector('input[name="title"]').value;
+    const category = document.querySelector('select[name="category"]').value;
+    const priority = document.querySelector('select[name="priority"]').value;
+    const description = document.querySelector('textarea[name="description"]').value;
+    
+    const preview = document.getElementById('ticketPreview');
+    
+    if (title || category || description) {
+        const priorityColors = {
+            'low': 'secondary',
+            'medium': 'info',
+            'high': 'warning',
+            'critical': 'danger'
+        };
+        
+        preview.innerHTML = `
+            <div class="border rounded p-3">
+                <h6 class="mb-2">${title || 'عنوان التذكرة'}</h6>
+                ${category ? `<span class="badge bg-light text-dark me-2">${category}</span>` : ''}
+                ${priority ? `<span class="badge bg-${priorityColors[priority]}">${priority}</span>` : ''}
+                ${description ? `<p class="mt-3 mb-0 text-muted small">${description.substring(0, 100)}${description.length > 100 ? '...' : ''}</p>` : ''}
+            </div>
+        `;
+    } else {
+        preview.innerHTML = '<p class="text-muted">املأ النموذج لرؤية معاينة التذكرة</p>';
+    }
+}
+
+// طلب مساعدة عن بُعد
+function requestRemoteHelp() {
+    alert('سيتم إضافة هذه الميزة قريباً');
+}
+
+// إضافة مستمعي الأحداث
+document.addEventListener('DOMContentLoaded', function() {
+    // تحديث المعاينة عند تغيير أي حقل
+    const inputs = document.querySelectorAll('#ticketForm input, #ticketForm select, #ticketForm textarea');
+    inputs.forEach(input => {
+        input.addEventListener('input', updatePreview);
+        input.addEventListener('change', updatePreview);
+    });
+    
+    // التحقق من صحة النموذج
+    document.getElementById('ticketForm').addEventListener('submit', function(e) {
+        const title = document.querySelector('input[name="title"]').value.trim();
+        const description = document.querySelector('textarea[name="description"]').value.trim();
+        
+        if (title.length < 10) {
+            e.preventDefault();
+            alert('يجب أن يكون العنوان 10 أحرف على الأقل');
+            return;
+        }
+        
+        if (description.length < 20) {
+            e.preventDefault();
+            alert('يجب أن يكون الوصف 20 حرف على الأقل');
+            return;
+        }
+        
+        // إظهار رسالة التحميل
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>جاري الإرسال...';
+    });
+});
+</script>
+{% endblock %}

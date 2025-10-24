@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}النسخ الاحتياطي - نظام إدارة الأصول التقنية{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-title">
+                    <i class="fas fa-database"></i> النسخ الاحتياطي
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">الرئيسية</a></li>
+                        <li class="breadcrumb-item">الإدارة</li>
+                        <li class="breadcrumb-item active">النسخ الاحتياطي</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- إنشاء نسخة احتياطية -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-plus-circle"></i> إنشاء نسخة احتياطية جديدة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        إنشاء نسخة احتياطية من قاعدة البيانات لحفظ جميع البيانات والإعدادات.
+                    </p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>ملاحظة:</strong> يُنصح بإنشاء نسخة احتياطية بشكل دوري لضمان سلامة البيانات.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">معلومات النسخة الاحتياطية:</label>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> جميع بيانات الأصول</li>
+                            <li><i class="fas fa-check text-success"></i> سجلات الصيانة</li>
+                            <li><i class="fas fa-check text-success"></i> بيانات المستخدمين</li>
+                            <li><i class="fas fa-check text-success"></i> الفئات والمواقع</li>
+                            <li><i class="fas fa-check text-success"></i> بيانات الموظفين والموردين</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>تحذير:</strong> هذه الميزة قيد التطوير. يُنصح بنسخ مجلد النظام كاملاً يدوياً.
+                    </div>
+
+                    <button type="button" class="btn btn-primary" disabled>
+                        <i class="fas fa-download"></i> إنشاء نسخة احتياطية (قيد التطوير)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- النسخ الاحتياطية الموجودة -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history"></i> النسخ الاحتياطية اليدوية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>النسخ الاحتياطي اليدوي:</strong>
+                        <br>
+                        يمكنك إنشاء نسخة احتياطية يدوياً بنسخ مجلد النظام كاملاً
+                    </div>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-folder text-primary"></i> مسار النظام:</h6>
+                        <code>E:\Python\IT_Asset_Management</code>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6><i class="fas fa-database text-success"></i> قاعدة البيانات:</h6>
+                        <code>E:\Python\IT_Asset_Management\instance\database.db</code>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>نصيحة:</strong>
+                        <br>
+                        • انسخ المجلد كاملاً لمكان آمن
+                        <br>
+                        • أضف التاريخ والوقت لاسم النسخة
+                        <br>
+                        • احتفظ بعدة نسخ من فترات مختلفة
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات قاعدة البيانات -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-database"></i> معلومات قاعدة البيانات الحالية
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-laptop text-primary"></i> الأصول</h6>
+                            <p class="mb-0"><strong>{{ assets_count }}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-users text-success"></i> المستخدمين</h6>
+                            <p class="mb-0"><strong>{{ users_count }}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-tags text-warning"></i> الفئات</h6>
+                            <p class="mb-0"><strong>{{ categories_count }}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-map-marker text-info"></i> المواقع</h6>
+                            <p class="mb-0"><strong>{{ locations_count }}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-wrench text-secondary"></i> الصيانة</h6>
+                            <p class="mb-0"><strong>{{ maintenance_count }}</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <h6><i class="fas fa-calendar text-danger"></i> آخر تحديث</h6>
+                            <p class="mb-0"><strong>{{ last_update }}</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- معلومات إضافية -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> معلومات مهمة حول النسخ الاحتياطي
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-shield-alt text-success"></i> الأمان</h6>
+                            <ul class="list-unstyled small">
+                                <li>• النسخ الاحتياطية محفوظة محلياً</li>
+                                <li>• تشمل جميع البيانات الحساسة</li>
+                                <li>• يُنصح بنسخها لمكان آمن خارجي</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-clock text-warning"></i> التوقيت</h6>
+                            <ul class="list-unstyled small">
+                                <li>• يُنصح بالنسخ الاحتياطي يومياً</li>
+                                <li>• النسخ القديمة تُحذف تلقائياً بعد 30 يوم</li>
+                                <li>• يمكن إنشاء نسخة في أي وقت</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-undo text-info"></i> الاستعادة</h6>
+                            <ul class="list-unstyled small">
+                                <li>• انسخ النسخة الاحتياطية مكان النظام الحالي</li>
+                                <li>• تأكد من إيقاف النظام أولاً</li>
+                                <li>• يُنصح بإعادة تشغيل النظام بعد الاستعادة</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
